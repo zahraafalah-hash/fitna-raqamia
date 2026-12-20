@@ -250,7 +250,7 @@
   addEventListener("resize", fitGiant);
 
   /* ---------- Rating ---------- */
-  const QUESTIONS = ["هل استفدت من الأعمال المعروضة؟", "هل غيّرت المسابقة نظرتك للأمان الرقمي؟", "هل تتمنى أن تتكرر المسابقة؟"];
+  const QUESTIONS = ["هل استفدت من الأعمال المعروضة؟", "هل غيّرت المبادرة نظرتك للأمان الرقمي؟", "هل تتمنى أن تتكرر المبادرة؟"];
   const OPTS = [["😍", "نعم"], ["🙂", "إلى حدٍّ ما"], ["😕", "لا"]];
   const cfg = window.FITNA_CONFIG || {};
   const online = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
