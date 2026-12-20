@@ -1,0 +1,3229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الذكاء الاصطناعي يعرف أسراري — التمكين الرقمي</title>
+  <style>
+    :root {
+      --bg-main: #f1f5f9;
+      --bg-grad-1: #e0f2fe;
+      --bg-grad-2: #ede9fe;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-alt: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #4f46e5;
+      --accent-light: #eef2ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --border: #cbd5e1;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 20px 35px -10px rgba(2, 132, 199, 0.16);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font-scale: 1;
+      --transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Cairo", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, var(--bg-grad-1) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, var(--bg-grad-2) 0%, transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    body.teacher-mode {
+      --font-scale: 1.18;
+      --radius: 22px;
+    }
+
+    body.teacher-mode .btn {
+      min-height: 52px;
+      font-size: 1.05rem;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* مؤشر الليزر لوضع المعلم */
+    #laserDot {
+      position: fixed;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 15%, #ff1e1e 48%, rgba(255, 30, 30, 0.15) 75%, transparent 100%);
+      box-shadow: 0 0 18px 6px rgba(255, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      display: none;
+      transition: width 0.12s ease, height 0.12s ease;
+    }
+
+    body.teacher-mode.laser-active #laserDot {
+      display: block;
+    }
+
+    /* كانفاس الكونفيتي */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9990;
+    }
+
+    /* الترويسة العلوية */
+    .top-header {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .school-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .school-logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .school-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .school-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* الأزرار العامة */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-solid);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.8rem;
+      font-size: 0.84rem;
+    }
+
+    /* شريط أدوات وضع المعلم */
+    .teacher-toolbar {
+      display: none;
+      background: linear-gradient(90deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      padding: 0.65rem 1.25rem;
+      border-bottom: 2px solid #ef4444;
+    }
+
+    body.teacher-mode .teacher-toolbar {
+      display: block;
+    }
+
+    .teacher-toolbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* الحاوية الرئيسية */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+    }
+
+    /* شاشة البداية */
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .start-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lesson-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--text-main);
+      margin-bottom: 0.65rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .meta-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.38rem;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      font-size: 0.96rem;
+      transition: var(--transition);
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      display: none;
+    }
+
+    /* التبويبات الرئيسية */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      background: var(--surface);
+      padding: 0.6rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-tab {
+      flex: 1 1 auto;
+      min-width: 120px;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-alt);
+      color: var(--text-main);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* الإحصائيات وشريط التقدم */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    @media (max-width: 850px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.65rem 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* الشارات */
+    .badges-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .badge-item {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      background: var(--surface-alt);
+      opacity: 0.58;
+      transition: var(--transition);
+    }
+
+    .badge-item.unlocked {
+      border-style: solid;
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      opacity: 1;
+      animation: badgePop 0.45s ease;
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* وحدة الشرح */
+    .unit-anim {
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal-box {
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-light);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      margin: 1rem 0;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .reveal-box:hover {
+      background: #bae6fd;
+    }
+
+    .reveal-content {
+      display: none;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(2, 132, 199, 0.25);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .reveal-box.revealed .reveal-content {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .example-box {
+      background: var(--accent-light);
+      border-right: 4px solid var(--accent);
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      margin: 1rem 0;
+    }
+
+    .important-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--warning-bg);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      position: relative;
+      cursor: help;
+      margin: 0.65rem 0;
+    }
+
+    .tooltip-popup {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      width: 280px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      line-height: 1.5;
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+    }
+
+    .important-note:hover .tooltip-popup,
+    .important-note:focus-within .tooltip-popup {
+      display: block;
+    }
+
+    .accordion-btn {
+      width: 100%;
+      text-align: right;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.85rem;
+    }
+
+    .accordion-panel {
+      display: none;
+      padding: 0.85rem 1rem;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    }
+
+    .accordion-panel.open {
+      display: block;
+    }
+
+    /* بطاقات المراجعة ثلاثية الأبعاد */
+    .flashcard-scene {
+      perspective: 1100px;
+      max-width: 640px;
+      margin: 1.25rem auto;
+      min-height: 270px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flashcard-scene.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      border: 2px solid var(--border);
+    }
+
+    .flashcard-front {
+      background: linear-gradient(145deg, #ffffff, #f0f9ff);
+    }
+
+    .flashcard-back {
+      background: linear-gradient(145deg, #ecfdf5, #ffffff);
+      border-color: var(--success-border);
+      transform: rotateY(180deg);
+    }
+
+    /* رسائل التغذية الفورية والأنشطة */
+    .feedback-box {
+      margin-top: 0.9rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-box.ok {
+      background: var(--success-bg);
+      color: #065f46;
+      border: 1.5px solid var(--success-border);
+    }
+
+    .feedback-box.err {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border: 1.5px solid var(--danger-border);
+    }
+
+    .hint-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--warning-bg);
+      border: 1px dashed var(--warning);
+      color: #78350f;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .hint-box.show {
+      display: block;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 0.55rem;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .option-btn.correct-mark {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: #065f46;
+    }
+
+    .option-btn.wrong-mark {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    /* التوصيل والترتيب والتصنيف */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    @media (max-width: 650px) {
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .draggable-chip {
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--primary);
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .draggable-chip.active-pick {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .drop-zone {
+      min-height: 120px;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      background: var(--surface-alt);
+      transition: var(--transition);
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* دائرة النتيجة SVG */
+    .ring-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .ring-pct {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    /* نافذة التقرير */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface-solid);
+      border-radius: var(--radius);
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .review-item-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+      background: var(--surface-alt);
+    }
+
+    @media print {
+      .no-print, .top-header, .teacher-toolbar, .nav-tabs, #confettiCanvas, #laserDot {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .modal-backdrop {
+        position: static !important;
+        background: transparent !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      .modal-card {
+        box-shadow: none !important;
+        max-height: none !important;
+        width: 100% !important;
+      }
+    }
+  /* ═══ تحسينات التصميم والرسوم ═══ */
+body{background:radial-gradient(circle at 10% 8%,#bae6fd 0,transparent 38%),radial-gradient(circle at 92% 14%,#c7d2fe 0,transparent 40%),radial-gradient(circle at 50% 100%,#a7f3d0 0,transparent 35%),#f1f5f9;background-attachment:fixed}
+.top-header{background:linear-gradient(135deg,#0c4a6e,#4338ca 70%,#0e7490);border:0}
+.top-header .school-title,.top-header .school-sub{color:#fff}
+.top-header .btn-secondary{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.45)}
+.card{border:1px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:0 18px 40px -16px rgba(30,64,175,.25);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#0284c7,#4f46e5,#10b981)}
+.nav-tabs{gap:.4rem}
+.nav-tab{border-radius:999px!important;font-weight:800;transition:var(--transition)}
+.nav-tab:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.option-btn{border-radius:14px;transition:var(--transition)}
+.option-btn:hover:not(:disabled){transform:translateX(-4px);border-color:var(--primary);box-shadow:var(--shadow-sm)}
+.reveal-box,.example-box,.important-note{border-radius:16px;box-shadow:var(--shadow-sm)}
+.stat-card{border-radius:18px;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.stat-card:hover{transform:translateY(-3px)}
+.illo{margin:.4rem 0 1.1rem;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px -12px rgba(30,64,175,.45)}
+.illo svg{display:block;width:100%;height:auto}
+.illo-cap{background:#0f172a;color:#fff;padding:.5rem 1rem;font-weight:800;font-size:.92rem;text-align:center}
+.fl1{animation:fl1 3.2s ease-in-out infinite}.fl2{animation:fl1 3.8s ease-in-out -1s infinite}.fl3{animation:fl1 4.2s ease-in-out -2s infinite}
+@keyframes fl1{50%{transform:translateY(-8px)}}
+.pulse{animation:pls 2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes pls{50%{transform:scale(1.08)}}
+.spotbox{background:#fff;border:2px solid var(--border);border-radius:18px;padding:1rem;line-height:2.4;font-size:1.05rem}
+.spot{border:2px dashed #94a3b8;border-radius:10px;padding:.1rem .45rem;margin:0 .1rem;cursor:pointer;background:#f8fafc;font-weight:700;transition:var(--transition)}
+.spot:hover{border-color:var(--primary)}.spot.sel{background:#fee2e2;border:2px solid #dc2626;color:#7f1d1d}.spot.sel::before{content:"🚩 "}
+.spot.ok{background:#dcfce7;border:2px solid #059669;color:#065f46}.spot.ok::before{content:"✅ "}
+.spot.miss{background:#fef9c3;border:2px solid #d97706}.spot.miss::before{content:"⚠️ "}
+.pw-in{width:100%;padding:.8rem 1rem;border:2px solid var(--border);border-radius:14px;font-size:1.1rem;direction:ltr;text-align:left;letter-spacing:.05em}
+.pw-meter{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:.7rem 0}
+.pw-meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .35s,background .35s}
+.pw-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.4rem;margin:.5rem 0}
+.pw-list li{background:#f1f5f9;border-radius:10px;padding:.35rem .7rem;font-weight:700;font-size:.9rem}.pw-list li.y{background:#dcfce7;color:#065f46}
+@media(prefers-reduced-motion:reduce){.fl1,.fl2,.fl3,.pulse{animation:none}}
+
+  
+/* بطاقات المراجعة المصوّرة + الفوتر */
+.flashcard-scene{min-height:380px}.flashcard-inner{min-height:380px}
+.fc-art{width:100%;max-width:420px;margin:0 auto .6rem}.fc-art svg{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 8px 18px -8px rgba(30,64,175,.45)}
+.site-footer{margin-top:2rem;background:linear-gradient(135deg,#0c4a6e,#4338ca 70%,#0e7490);color:#fff;text-align:center;padding:1.1rem 1rem}
+.site-footer-in{max-width:1200px;margin:auto;display:flex;flex-direction:column;gap:.3rem}
+.ft-school{font-weight:700;opacity:.9;font-size:.92rem}.ft-credit{font-weight:900;font-size:1.05rem}
+@media print{.site-footer{display:none}}
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <div id="laserDot" aria-hidden="true"></div>
+
+  <!-- الترويسة الثابتة -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="school-brand">
+        <div class="school-logo-box" aria-hidden="true">
+          <!-- شعار Placeholder هندسي -->
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M14 3L25 8.5V19.5L14 25L3 19.5V8.5L14 3Z" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="14" cy="14" r="4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="school-title" id="headerSchoolName">مدرسة عبدالرحمن الداخل الإعدادية للبنين</div>
+          <div class="school-sub" id="headerSubjectLesson">التمكين الرقمي • الذكاء الاصطناعي يعرف أسراري</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" class="btn btn-secondary btn-sm" id="soundToggleBtn" onclick="toggleSound()" aria-label="تبديل المؤثرات الصوتية">
+          🔊 الصوت مفعّل
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="teacherModeBtn" onclick="toggleTeacherMode()">
+          🎤 وضع العرض للمعلم
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="reportHeaderBtn" onclick="openReportModal()" style="display:none;">
+          📄 تقرير أدائي
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط أدوات وضع المعلم -->
+    <div class="teacher-toolbar" id="teacherToolbar">
+      <div class="teacher-toolbar-inner">
+        <div style="font-weight:800;">
+          🎤 وضع العرض للسبورة الذكية وجهاز العرض مفعّل
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" class="btn btn-sm btn-secondary" id="laserToggleBtn" onclick="toggleLaser()">
+            🔴 إيقاف الليزر
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="toggleFullscreen()">
+            ⛶ ملء الشاشة
+          </button>
+          <button type="button" class="btn btn-sm btn-danger-outline" onclick="toggleTeacherMode()">
+            ✕ إنهاء وضع المعلم
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ١) شاشة البداية -->
+    <section id="startScreen" class="start-grid" aria-label="شاشة البداية وتسجيل بيانات الطالب">
+      <div class="card">
+        <div class="lesson-badge" id="startSubjectBadge">التمكين الرقمي • المرحلة الإعدادية</div>
+        <h1 class="hero-title" id="startLessonTitle">الذكاء الاصطناعي يعرف أسراري</h1>
+        <p class="hero-desc" id="startLessonDesc">
+          منصّة تفاعلية لطلاب المرحلة الإعدادية لفهم مشكلة مشاركة المعلومات الشخصية مع أدوات الذكاء الاصطناعي، وما قد يترتب عليها من مخاطر رقمية، وكيفية حماية خصوصيتنا والتصرف السليم عند وقوع الخطأ.
+        </p>
+
+        <div class="meta-pills">
+          <div class="meta-pill" id="startTeacherPill">👨‍🏫 المعلم: أ. سالم المنصور</div>
+          <div class="meta-pill">🎓 الصف: المرحلة الإعدادية (بنين)</div>
+          <div class="meta-pill">📚 ٦ وحدات + ١٠ بطاقات + ٥ أنشطة + ١٠ أسئلة</div>
+        </div>
+
+        <!-- عنصر بصري تعليمي مدمج بـ SVG -->
+        <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:1rem; text-align:center;">
+          <svg viewBox="0 0 540 165" width="100%" height="165" role="img" aria-label="رسم توضيحي يربط بين مشاركة الأسرار للذكاء الاصطناعي وحماية الخصوصية الرقمية">
+            <rect x="10" y="12" width="520" height="141" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="30" y="34" width="145" height="97" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text x="102" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#0369a1">معلوماتك الخاصة</text>
+            <text x="102" y="96" text-anchor="middle" font-size="11" fill="#0f172a">كلمات المرور • العنوان</text>
+            <text x="102" y="114" text-anchor="middle" font-size="11" fill="#0f172a">الصور • بيانات الآخرين</text>
+
+            <path d="M185 82 L240 82" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 4"/>
+            <polygon points="240,76 252,82 240,88" fill="#dc2626"/>
+            <text x="218" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">مخاطر</text>
+
+            <rect x="258" y="34" width="115" height="97" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+            <text x="315" y="70" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">احتيال وانتحال</text>
+            <text x="315" y="93" text-anchor="middle" font-size="11" fill="#7f1d1d">بصمة رقمية دائمة</text>
+            <text x="315" y="112" text-anchor="middle" font-size="11" fill="#7f1d1d">وانتهاك خصوصية</text>
+
+            <path d="M380 82 L412 82" stroke="#059669" stroke-width="3"/>
+            <polygon points="412,76 424,82 412,88" fill="#059669"/>
+
+            <rect x="428" y="34" width="88" height="97" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+            <text x="472" y="73" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">الوعي</text>
+            <text x="472" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">والأمان</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.3rem; font-weight:900; margin-bottom:0.4rem;">📝 بيانات الطالب</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
+          أدخل اسمك الثلاثي أو الأول للبدء وحفظ تقدمك تلقائيًا على هذا الجهاز.
+        </p>
+
+        <div class="error-msg" id="startErrorMsg" role="alert">
+          ⚠️ يرجى إدخال اسم الطالب أولًا قبل بدء رحلة التعلم.
+        </div>
+
+        <form id="studentForm" onsubmit="handleStartSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="studentNameInput">اسم الطالب (إلزامي) *</label>
+            <input type="text" id="studentNameInput" class="form-input" placeholder="مثال: طارق محمود" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="studentGradeInput">الصف</label>
+              <select id="studentGradeInput" class="form-select">
+                <option value="الأول الإعدادي">الأول الإعدادي</option>
+                <option value="الثاني الإعدادي">الثاني الإعدادي</option>
+                <option value="الثالث الإعدادي">الثالث الإعدادي</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="studentClassInput">الفصل</label>
+              <input type="text" id="studentClassInput" class="form-input" placeholder="مثال: ٢/أ" value="١/أ" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="studentDateDisplay">تاريخ اليوم (يُسجّل تلقائيًا)</label>
+            <input type="text" id="studentDateDisplay" class="form-input" readonly style="background:var(--surface-alt); font-weight:700;" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:0.85rem; font-size:1.05rem;">
+            🚀 ابدأ رحلة التعلم
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- التطبيق التفاعلي بعد تسجيل الدخول -->
+    <div id="appWorkspace" style="display:none;">
+      <!-- التبويبات السبعة -->
+      <nav class="nav-tabs" aria-label="أقسام المنصة التعليمية">
+        <button type="button" class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">🏠 الرئيسية</button>
+        <button type="button" class="nav-tab" data-tab="learn" onclick="switchTab('learn')">📚 الشرح</button>
+        <button type="button" class="nav-tab" data-tab="flashcards" onclick="switchTab('flashcards')">🔄 المراجعة</button>
+        <button type="button" class="nav-tab" data-tab="activities" onclick="switchTab('activities')">🎮 الأنشطة</button>
+        <button type="button" class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">📝 الاختبار</button>
+        <button type="button" class="nav-tab" data-tab="result" onclick="switchTab('result')">📊 نتيجتي</button>
+        <button type="button" class="nav-tab" data-tab="feedback" onclick="switchTab('feedback')">💡 التغذية الراجعة</button>
+      </nav>
+
+      <!-- ٢) لوحة التحكم الرئيسية -->
+      <section id="tab-dashboard" class="tab-panel unit-anim">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+            <div>
+              <h2 id="dashWelcomeTitle" style="font-size:1.5rem; font-weight:900;">مرحبًا بك يا بطل 👋</h2>
+              <p id="dashStudentMeta" style="color:var(--text-muted); font-weight:600;"></p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+              <button type="button" class="btn btn-primary" onclick="switchTab('learn')">📚 متابعة الشرح</button>
+              <button type="button" class="btn btn-secondary" onclick="openReportModal()">📄 تقرير أدائي</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="confirmResetData()">🔄 إعادة تعيين بياناتي</button>
+            </div>
+          </div>
+
+          <div style="margin-top:1.25rem;">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.92rem;">
+              <span>نسبة إنجاز الدرس</span>
+              <span id="dashProgressText">٠٪</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="dashProgressBar">
+              <div class="progress-fill" id="dashProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="statPoints">٠</div>
+              <div class="stat-label">⭐ النقاط</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statStreak">٠</div>
+              <div class="stat-label">🔥 سلسلة الإجابات</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statBadges">٠ / ٤</div>
+              <div class="stat-label">🏅 الإنجازات</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="statAttempts">٠</div>
+              <div class="stat-label">📝 محاولات الاختبار</div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:1.5rem; font-size:1.1rem; font-weight:900;">🏆 شارات التحفيز والإنجاز</h3>
+          <div class="badges-row" id="badgesContainer"></div>
+        </div>
+      </section>
+
+      <!-- ٣) قسم الشرح (٦ وحدات مستقلة) -->
+      <section id="tab-learn" class="tab-panel" style="display:none;">
+        <div class="card unit-anim" id="learnUnitCard"></div>
+      </section>
+
+      <!-- ٤) قسم المراجعة (١٠ بطاقات ثلاثية الأبعاد) -->
+      <section id="tab-flashcards" class="tab-panel" style="display:none;">
+        <div class="card unit-anim">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+            <div>
+              <h2 style="font-size:1.35rem; font-weight:900;">🔄 بطاقات المراجعة السريعة</h2>
+              <p style="color:var(--text-muted); font-size:0.9rem;">اضغط على البطاقة لقلبها والاطلاع على الإجابة.</p>
+            </div>
+            <div class="meta-pill" id="fcCounter">بطاقة ١ من ١٠</div>
+          </div>
+
+          <div class="flashcard-scene" id="flashcardScene" tabindex="0" role="button" aria-label="قلب بطاقة المراجعة" onclick="flipFlashcard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipFlashcard();}">
+            <div class="flashcard-inner">
+              <div class="flashcard-face flashcard-front">
+                <div class="fc-art" id="fcArtFront"></div>
+                <span class="lesson-badge">سؤال المراجعة</span>
+                <p id="fcQuestionText" style="font-size:1.2rem; font-weight:800; margin-top:0.5rem;"></p>
+                <span style="margin-top:1rem; font-size:0.82rem; color:var(--text-muted);">انقر لإظهار الإجابة</span>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="fc-art" id="fcArtBack"></div>
+                <span class="lesson-badge" style="background:var(--success-bg); color:#065f46;">الإجابة النموذجية</span>
+                <p id="fcAnswerText" style="font-size:1.1rem; font-weight:700; margin-top:0.5rem;"></p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" class="btn btn-secondary" onclick="prevFlashcard()">➡️ السابق</button>
+              <button type="button" class="btn btn-secondary" onclick="nextFlashcard()">التالي ⬅️</button>
+            </div>
+            <button type="button" class="btn btn-success" onclick="finishFlashcardsReview()">
+              ✅ إنهاء المراجعة (+١٠ نقاط)
+            </button>
+          </div>
+          <div class="feedback-box" id="fcFeedback"></div>
+        </div>
+      </section>
+
+      <!-- ٥) قسم الأنشطة التفاعلية (٥ أنشطة) -->
+      <section id="tab-activities" class="tab-panel" style="display:none;">
+        <div class="card unit-anim">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <h2 style="font-size:1.35rem; font-weight:900;">🎮 الأنشطة التفاعلية العملية</h2>
+              <p style="color:var(--text-muted); font-size:0.9rem;">أنجز الأنشطة الخمسة واحصل على تصحيح فوري وتلميحات ونقاط تحفيز.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.4rem;" id="activitySelectorButtons"></div>
+          </div>
+          <div id="activityStage"></div>
+        </div>
+      </section>
+
+      <!-- ٦) قسم الاختبار (١٠ أسئلة متنوعة) -->
+      <section id="tab-quiz" class="tab-panel" style="display:none;">
+        <div class="card unit-anim" id="quizContainer"></div>
+      </section>
+
+      <!-- ٧) قسم نتيجتي -->
+      <section id="tab-result" class="tab-panel" style="display:none;">
+        <div class="card unit-anim" id="resultContainer"></div>
+      </section>
+
+      <!-- ٨) قسم التغذية الراجعة -->
+      <section id="tab-feedback" class="tab-panel" style="display:none;">
+        <div class="card unit-anim" id="feedbackContainer"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-in">
+      <div class="ft-school">🎓 مدرسة عبدالرحمن الداخل الإعدادية للبنين — التمكين الرقمي</div>
+      <div class="ft-credit">✨ إعداد الطالبين : كرار عبدالحليم و منتظر ماهر عبدالله</div>
+    </div>
+  </footer>
+
+  <!-- نافذة تقرير الطالب القابل للطباعة -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;" class="no-print">
+        <h2 id="reportModalTitle" style="font-size:1.3rem; font-weight:900;">📄 تقرير أداء الطالب</h2>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ طباعة التقرير</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeReportModal()">✕ إغلاق</button>
+        </div>
+      </div>
+      <div id="reportPrintableBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════════════════════════
+    // ═══ CONTENT SETTINGS ═══
+    // يمكن للمعلم تعديل جميع بيانات الدرس والأسئلة والتغذية الراجعة من هنا مباشرة
+    // ═══════════════════════════════════════════════════════════════════════════
+    const CONTENT_SETTINGS = {
+      schoolName: "مدرسة عبدالرحمن الداخل الإعدادية للبنين",
+      subject: "التمكين الرقمي",
+      stage: "المرحلة الإعدادية (بنين)",
+      lessonTitle: "الذكاء الاصطناعي يعرف أسراري",
+      lessonSubtitle: "كيف نحمي خصوصيتنا عند استخدام أدوات الذكاء الاصطناعي؟",
+      teacherName: "أ. سالم المنصور",
+      quizTimeSeconds: 300, // ٥ دقائق
+      passOrExcellentThreshold: 90,
+
+      // ٦ وحدات شرح مستقلة
+      units: [
+        {
+          id: "u1",
+          icon: "🕵️‍♂️",
+          title: "أولًا: ما المشكلة عندما نشارك أسرارنا مع الذكاء الاصطناعي؟",
+          paragraphs: [
+            "يستخدم طلاب المرحلة الإعدادية الذكاء الاصطناعي يوميًا للمذاكرة وتلخيص النصوص وتوليد الأفكار، لكن الخطر يبدأ حين نعامله كصديق كاتم للأسرار.",
+            "قد يشارك البعض معلومات حساسة مثل الاسم الكامل، العنوان، رقم الهاتف، كلمات المرور، الصور الشخصية، أو أسرار الأسرة والمدرسة، إضافة إلى بيانات الآخرين دون إذنهم."
+          ],
+          revealLabel: "اضغط لتكشف: أين تذهب المعلومات التي تكتبها في المحادثة؟",
+          revealText: "قد تُعالج النصوص والملفات التي تدخلها أو تُخزّن وفق سياسة الخدمة وإعدادات الخصوصية، وقد تُستخدم في بعض الحالات لتحسين النماذج.",
+          exampleText: "مثال: كتب طالب في دردشة الذكاء الاصطناعي عنوان منزله ورقم هاتف والده واسم المستخدم لحسابه المدرسي ظنًا أن المحادثة سرية تمامًا.",
+          importantNote: "نقطة مهمة: المحادثة ليست غرفة مغلقة كليًا",
+          tooltipText: "حتى لو بدت الواجهة بسيطة وودية، تبقى الأداة برنامجًا خاضعًا لسياسات الخصوصية وإعدادات الحساب.",
+          accordionTitle: "توسّع: لماذا يُعدّ مشاركة بيانات الآخرين خطأً مضاعفًا؟",
+          accordionText: "نشر صورة زميل أو ذكر مشكلة عائلية يمس خصوصية أشخاص آخرين لم يمنحوك الإذن، وقد يسبب لهم ضررًا أو إحراجًا.",
+          quickQuestion: {
+            question: "سؤال سريع: أي معلومة يُعدّ إدخالها في أداة ذكاء اصطناعي مخاطرة واضحة؟",
+            options: [
+              "كلمة المرور ورقم الهاتف الشخصي",
+              "تعريف عام لمفهوم الأمن الرقمي",
+              "سؤال عن خطوات مراجعة درس العلوم"
+            ],
+            correctIndex: 0,
+            explanation: "كلمات المرور وأرقام الهواتف من البيانات الحساسة التي لا يجوز مشاركتها."
+          }
+        },
+        {
+          id: "u2",
+          icon: "🎭",
+          title: "ثانيًا: سرقة الهوية والاحتيال الإلكتروني",
+          paragraphs: [
+            "عندما تتجمع تفاصيل شخصية مثل الاسم الكامل وتاريخ الميلاد ورقم الهاتف أو معلومات الحساب، تصبح مادة جاهزة للاستغلال غير المشروع.",
+            "يمكن للمحتالين استخدام هذه البيانات لانتحال صفة الطالب أو إرسال رسائل خادعة تبدو وكأنها صادرة من جهة موثوقة."
+          ],
+          revealLabel: "اضغط لتكشف: كيف يرتبط تسريب البيانات بالاحتيال؟",
+          revealText: "كلما زادت المعلومات المتاحة عنك، أصبح من الأسهل صياغة رسائل مقنعة توهمك أو توهم غيرك بأن المرسل موثوق.",
+          exampleText: "مثال: يتلقى شخص رسالة تبدو رسمية تذكر تفاصيل دقيقة عن نشاطه أو حسابه وتطلب رمز تحقق بحجة تحديث الحساب.",
+          importantNote: "نقطة مهمة: لا تمنح مفاتيح حسابك لأي أداة",
+          tooltipText: "كلمة المرور ورمز التحقق هما خط الدفاع الأول لحسابك الرقمي.",
+          accordionTitle: "توسّع: ما الفرق بين سرقة الهوية والاحتيال الإلكتروني؟",
+          accordionText: "سرقة الهوية تعني انتحال شخصيتك أو استغلال بياناتك التعريفية، بينما الاحتيال الإلكتروني يستهدف خداعك أو خداع الآخرين للحصول على مكاسب أو بيانات إضافية.",
+          quickQuestion: {
+            question: "سؤال سريع: ما الخطر الذي ينتج عن استغلال بياناتك لانتحال صفتك؟",
+            options: [
+              "سرقة الهوية",
+              "زيادة سرعة المتصفح",
+              "تحسين جودة الخط العربي"
+            ],
+            correctIndex: 0,
+            explanation: "استغلال المعلومات الشخصية لانتحال شخصية الفرد أو استخدام بياناته دون حق يُعرف بسرقة الهوية."
+          }
+        },
+        {
+          id: "u3",
+          icon: "🛡️",
+          title: "ثالثًا: انتهاك الخصوصية والابتزاز والتنمر والبصمة الرقمية",
+          paragraphs: [
+            "رفع الصور الشخصية أو صور العائلة أو الأسرار الخاصة قد يؤدي إلى انتهاك الخصوصية والإحراج أو الإضرار بالسمعة.",
+            "كما قد تُستغل المعلومات الحساسة في الابتزاز أو التنمر الإلكتروني، وقد تبقى أجزاء من البيانات ضمن بصمة رقمية طويلة الأمد حتى بعد حذف المحادثة من الشاشة."
+          ],
+          revealLabel: "اضغط لتكشف: ماذا تعني «البصمة الرقمية الدائمة»؟",
+          revealText: "تعني أن ما تشاركه عبر الإنترنت قد يترك أثرًا أو سجلات يصعب محوها بالكامل حتى لو حذفت الرسالة من واجهة التطبيق.",
+          exampleText: "مثال: نشر طالب صورة شخصية أو معلومة محرجة داخل أداة أو منصة، ثم حاول حذفها لاحقًا بعد انتشارها أو حفظ نسخ منها.",
+          importantNote: "نقطة مهمة: الحذف من الشاشة لا يضمن زوال الأثر",
+          tooltipText: "حذف المحادثة من الواجهة لا يعني بالضرورة إزالة جميع النسخ أو السجلات.",
+          accordionTitle: "توسّع: كيف يرتبط التنمر أو الابتزاز بالمعلومات الخاصة؟",
+          accordionText: "قد يستخدم المسيئون معلومات أو صورًا شخصية للضغط النفسي أو التهديد أو الإساءة، لذلك فالوقاية بحماية الخصوصية هي الأساس.",
+          quickQuestion: {
+            question: "سؤال سريع: ما المقصود بتكوين بصمة رقمية دائمة؟",
+            options: [
+              "بقاء أثر أو سجلات للمعلومات لفترات طويلة حتى بعد حذف المحادثة من الواجهة",
+              "تعطّل لوحة المفاتيح بعد كتابة نص طويل",
+              "اختفاء جميع البيانات تلقائيًا بعد ثانية واحدة"
+            ],
+            correctIndex: 0,
+            explanation: "قد تبقى بعض المعلومات محفوظة أو متاحة لفترات طويلة حتى بعد حذف المحادثة من واجهة التطبيق."
+          }
+        },
+        {
+          id: "u4",
+          icon: "✅",
+          title: "رابعًا: قواعد الاستخدام الآمن (الجزء الأول)",
+          paragraphs: [
+            "حماية نفسك تبدأ بثلاث قواعد عملية واضحة: لا تشارك أسرارك، وحافظ على كلمات المرور، واحذر من رفع الصور والملفات.",
+            "اجعل محادثاتك مع الذكاء الاصطناعي مركّزة على الفكرة العلمية أو التدريب دون إقحام بياناتك الخاصة أو صورك أو ملفاتك السرية."
+          ],
+          revealLabel: "اضغط لتكشف: كيف تطبق قاعدة «لا تشارك أسرارك» عمليًا؟",
+          revealText: "اطرح سؤالك بصيغة عامة دون ذكر اسمك أو مدرستك أو عنوانك أو تفاصيل أسرتك أو أي أسرار شخصية.",
+          exampleText: "مثال: بدلًا من كتابة قصة عائلية بأسماء حقيقية، اطلب شرح قاعدة نحوية أو حل مسألة رياضية دون أي معلومات شخصية.",
+          importantNote: "نقطة مهمة: الصور والملفات قد تحمل بيانات حساسة",
+          tooltipText: "تجنّب رفع الصور الشخصية أو الوثائق أو الملفات التي تضم معلومات خاصة.",
+          accordionTitle: "توسّع: لماذا نحذر من كلمات المرور ورموز التحقق تحديدًا؟",
+          accordionText: "لأنها تمنح من يملكها صلاحية الوصول إلى حساباتك وخدماتك الرقمية.",
+          quickQuestion: {
+            question: "سؤال سريع: أي سلوك يمثل استخدامًا آمنًا عند رفع المحتوى؟",
+            options: [
+              "تجنّب رفع الصور الشخصية والوثائق والملفات السرية",
+              "رفع صورة البطاقة أو ملف خاص لاختبار الأداة",
+              "كتابة كلمة المرور للتأكد من قوتها"
+            ],
+            correctIndex: 0,
+            explanation: "من قواعد الاستخدام الآمن الحذر من رفع الصور الشخصية والوثائق والملفات التي تحتوي على بيانات سرية."
+          }
+        },
+        {
+          id: "u5",
+          icon: "⚙️",
+          title: "خامسًا: إعدادات الخصوصية واستشارة الموثوقين وعدم الثقة العمياء",
+          paragraphs: [
+            "تتكامل قواعد الأمان بمراجعة إعدادات الخصوصية وسياسة حفظ البيانات، واستشارة شخص موثوق مثل ولي الأمر أو المعلم عند الحاجة أو الموقف المريب.",
+            "كذلك يجب عدم الثقة بكل ما يقدمه الذكاء الاصطناعي؛ فهو أداة مساعدة قد تخطئ، وليس شخصًا يعرفك أو يحفظ أسرارك بالضرورة."
+          ],
+          revealLabel: "اضغط لتكشف: متى تستشير ولي أمرك أو معلمك؟",
+          revealText: "عند الحاجة لمشاركة معلومة حساسة، أو عند مواجهة موقف مريب أو رسالة غير مريحة أو محاولة تهديد.",
+          exampleText: "مثال: راجع طالب إعدادات الخصوصية في التطبيق، وعندما واجه سلوكًا مريبًا أخبر ولي أمره ومعلم التمكين الرقمي فورًا.",
+          importantNote: "نقطة مهمة: تحقّق دائمًا ولا تتعامل معه كصديق بشري",
+          tooltipText: "الذكاء الاصطناعي أداة تقنية؛ راجع معلوماته ولا تمنحه ثقة مطلقة.",
+          accordionTitle: "توسّع: لماذا نراجع إعدادات الخصوصية؟",
+          accordionText: "لفهم كيفية حفظ المحادثات واستخدام البيانات والتحكم بالخيارات المتاحة وفق سياسة الخدمة.",
+          quickQuestion: {
+            question: "سؤال سريع: ماذا تفعل إذا واجهت موقفًا مريبًا أثناء الاستخدام؟",
+            options: [
+              "أستشير شخصًا موثوقًا كولي الأمر أو المعلم",
+              "أستمر في مشاركة المزيد من التفاصيل لمعرفة السبب",
+              "أتجاهل الأمر وأُرسل بيانات حسابي للتحقق"
+            ],
+            correctIndex: 0,
+            explanation: "استشارة ولي الأمر أو المعلم عند الحاجة أو الموقف المريب خطوة أساسية للسلامة الرقمية."
+          }
+        },
+        {
+          id: "u6",
+          icon: "🚑",
+          title: "سادسًا: ماذا أفعل إذا شاركت معلوماتي الخاصة بالفعل؟",
+          paragraphs: [
+            "إذا وقع خطأ وشاركت معلومة شخصية، فالتصرف السريع والمنظم يقلل من الأثر المحتمل.",
+            "ابدأ بالتوقف الفوري عن مشاركة المزيد من المعلومات، ثم احذف المعلومات أو المحادثة إن أتاح التطبيق ذلك مع إدراك حدود الحذف."
+          ],
+          revealLabel: "اضغط لتكشف: الخطوات التالية بعد إيقاف المشاركة والحذف",
+          revealText: "غيّر كلمات المرور فورًا إذا شاركتها وفعّل المصادقة الثنائية، وأخبر ولي أمرك أو مسؤولًا عند التهديد أو الابتزاز، واستخدم أدوات الإبلاغ عند الحاجة.",
+          exampleText: "مثال: شارك طالب كلمة مرور أو معلومة خاصة بالخطأ، فتوقف فورًا، وحذف المحادثة، وغيّر كلمة المرور وفعّل المصادقة الثنائية، وأبلغ ولي أمره.",
+          importantNote: "نقطة مهمة: التهديد أو الابتزاز يستوجب إخبار شخص مسؤول",
+          tooltipText: "لا تواجه التهديد أو الابتزاز وحدك؛ أخبر ولي أمرك أو جهة مسؤولة واستخدم أدوات الإبلاغ.",
+          accordionTitle: "توسّع: لماذا نفعّل المصادقة الثنائية بعد تغيير كلمة المرور؟",
+          accordionText: "لتوفير طبقة حماية إضافية تزيد صعوبة الوصول غير المصرح به إلى الحساب.",
+          quickQuestion: {
+            question: "سؤال سريع: ما أول خطوة فورية إذا شاركت معلوماتك الخاصة عن طريق الخطأ؟",
+            options: [
+              "التوقف عن مشاركة المزيد من المعلومات",
+              "نشر المعلومات في مكان آخر لتوضيحها",
+              "الانتظار لعدة أسابيع دون أي إجراء"
+            ],
+            correctIndex: 0,
+            explanation: "الخطوة الأولى هي التوقف عن مشاركة المزيد من المعلومات، يليها الحذف وتغيير كلمات المرور وتفعيل المصادقة الثنائية والإبلاغ عند الحاجة."
+          }
+        }
+      ],
+
+      // ١٠ بطاقات مراجعة (Flashcards)
+      flashcards: [
+        { q: "ما القضية الأساسية التي يناقشها درس «الذكاء الاصطناعي يعرف أسراري»؟", a: "الخصوصية وحماية البيانات الشخصية عند استخدام تطبيقات الذكاء الاصطناعي." },
+        { q: "اذكر ثلاثة أمثلة على معلومات شخصية لا ينبغي مشاركتها مع الذكاء الاصطناعي.", a: "الاسم الكامل، العنوان ورقم الهاتف، كلمات المرور أو الصور الشخصية والأسرار الخاصة." },
+        { q: "لماذا تمثل مشاركة الأسرار مع الذكاء الاصطناعي مشكلة؟", a: "لأن المعلومات قد تُعالج أو تُخزّن وفق سياسة الخدمة وإعدادات الخصوصية، وقد تُستخدم لتحسين النماذج في بعض الحالات." },
+        { q: "ما المقصود بـ «سرقة الهوية»؟", a: "استغلال المعلومات الشخصية لانتحال شخصية الفرد أو استخدام بياناته بطريقة غير مشروعة." },
+        { q: "كيف قد يؤدي تسريب البيانات إلى «الاحتيال الإلكتروني»؟", a: "قد تُستغل المعلومات لإرسال رسائل احتيالية تبدو وكأنها من أشخاص أو جهات موثوقة." },
+        { q: "ما المقصود بـ «البصمة الرقمية الدائمة»؟", a: "بقاء بعض المعلومات متاحة أو محفوظة لفترات طويلة حتى بعد حذف المحادثة من واجهة التطبيق." },
+        { q: "ما أول ثلاث قواعد من قواعد الاستخدام الآمن؟", a: "لا تشارك أسرارك، وحافظ على كلمات المرور، واحذر من رفع الصور والملفات." },
+        { q: "لماذا يجب مراجعة إعدادات الخصوصية؟", a: "للتعرّف على سياسة الخصوصية وخيارات حفظ المحادثات واستخدام البيانات في التطبيق." },
+        { q: "لماذا نقول: «لا تثق بكل ما يقدمه الذكاء الاصطناعي»؟", a: "لأنه أداة تقنية يجب التحقق من معلوماتها ولا يُتعامل معه كشخص يعرفك أو يحفظ أسرارك بالضرورة." },
+        { q: "ما الخطوات الواجب اتباعها إذا شاركت معلوماتك الخاصة بالفعل؟", a: "التوقف عن المشاركة، حذف المحادثة/المعلومات إن أمكن، تغيير كلمات المرور وتفعيل المصادقة الثنائية، إخبار ولي الأمر/مسؤول عند التهديد أو الابتزاز، واستخدام أدوات الإبلاغ." }
+      ],
+
+      // ٥ أنشطة تفاعلية
+      activities: [
+        {
+          id: "act1",
+          title: "النشاط ١: اختيار الإجابة",
+          type: "choice",
+          prompt: "أراد طالب كتابة سؤاله في أداة ذكاء اصطناعي. أي عبارة تُعدّ الأكثر أمانًا لحماية خصوصيته؟",
+          options: [
+            "«اشرح لي خطوات التحقق من صحة المعلومات في المصادر الرقمية باختصار»",
+            "«أنا طارق في مدرسة كذا وعنواني كذا ورقم هاتفي كذا، ساعدني»",
+            "«هذه كلمة مرور حسابي ورمز التحقق لفحص أمانه»"
+          ],
+          correctIndex: 0,
+          hint: "تلميح: اختر العبارة التي تطلب الفائدة العلمية دون ذكر أي بيانات شخصية أو كلمات مرور."
+        },
+        {
+          id: "act2",
+          title: "النشاط ٢: صح أو خطأ",
+          type: "tf",
+          prompt: "العبارة: «حذف المحادثة من واجهة التطبيق يضمن دائمًا إزالة جميع النسخ أو السجلات في كل الحالات». هل هي صحيحة أم خاطئة؟",
+          options: ["صح", "خطأ"],
+          correctIndex: 1,
+          hint: "تلميح: تذكّر مفهوم البصمة الرقمية الدائمة وما ورد حول أثر الحذف من واجهة التطبيق."
+        },
+        {
+          id: "act3",
+          title: "النشاط ٣: توصيل المصطلحات",
+          type: "match",
+          prompt: "صِل كل مفهوم رقمي بوصفه الصحيح (انقر على المصطلح من اليمين ثم على وصفه من اليسار):",
+          pairs: [
+            { id: "m1", term: "سرقة الهوية", match: "انتحال الشخصية أو استغلال البيانات بطريقة غير مشروعة" },
+            { id: "m2", term: "الاحتيال الإلكتروني", match: "استغلال المعلومات لإرسال رسائل تبدو من جهة موثوقة" },
+            { id: "m3", term: "المصادقة الثنائية", match: "طبقة حماية إضافية عند تسجيل الدخول (مثل رمز تحقق) إلى جانب كلمة المرور" }
+          ],
+          hint: "تلميح: اربط «الهوية» بالانتحال، و«الاحتيال» بالرسائل الخادعة، و«المصادقة الثنائية» بخطوة تحقق إضافية عند الدخول."
+        },
+        {
+          id: "act4",
+          title: "النشاط ٤: ترتيب الخطوات",
+          type: "order",
+          prompt: "رتّب الخطوات التالية عند مشاركة معلومات خاصة بالخطأ (اضغط على الخطوة لإضافتها بالترتيب الصحيح من ١ إلى ٤):",
+          steps: [
+            "التوقف عن مشاركة المزيد من المعلومات",
+            "حذف المعلومات أو المحادثة إن كانت الخدمة تتيح ذلك",
+            "تغيير كلمات المرور وتفعيل المصادقة الثنائية",
+            "إخبار ولي الأمر أو شخص مسؤول عند التهديد أو الابتزاز واستخدام الإبلاغ"
+          ],
+          hint: "تلميح: ابدأ بإيقاف التسريب فورًا، ثم الحذف، ثم تأمين الحسابات، ثم الاستعانة بالمسؤول والإبلاغ."
+        },
+        {
+          id: "act5",
+          title: "النشاط ٥: تصنيف بسحب وإفلات (أو بالنقر + الصندوق)",
+          type: "classify",
+          prompt: "صنّف العناصر التالية إلى «معلومات لا تُشارك» أو «سلوك آمن ومطلوب» (اسحب البطاقة إلى الصندوق أو انقر عليها ثم انقر على الصندوق):",
+          categories: [
+            { id: "unsafe", label: "🚫 معلومات لا تُشارك" },
+            { id: "safe", label: "✅ سلوك آمن ومطلوب" }
+          ],
+          items: [
+            { id: "c1", text: "كلمات المرور وأرقام الحسابات", cat: "unsafe" },
+            { id: "c2", text: "صور أفراد الأسرة والبيانات الخاصة", cat: "unsafe" },
+            { id: "c3", text: "مراجعة إعدادات الخصوصية", cat: "safe" },
+            { id: "c4", text: "استشارة ولي الأمر أو المعلم عند الموقف المريب", cat: "safe" }
+          ],
+          hint: "تلميح: البيانات الحساسة والصور الخاصة تذهب إلى «معلومات لا تُشارك»، والوقاية والاستشارة تذهب إلى «سلوك آمن ومطلوب»."
+        }
+      ],
+
+      // ١٠ أسئلة اختبار متنوعة (اختيار من متعدد، صح/خطأ، إجابات متعددة، ترتيب، ومطابقة)
+      // لكل سؤال conceptId يرتبط بوحدة شرح معيّنة (u1..u6)
+      quizQuestions: [
+        {
+          id: "q1",
+          type: "mc",
+          conceptId: "u1",
+          conceptLabel: "شرح المشكلة ومشاركة المعلومات الشخصية",
+          question: "لماذا يُعدّ إخبار الذكاء الاصطناعي بأسرارك الشخصية خطرًا؟",
+          options: [
+            "لأن المعلومات قد تُعالج أو تُخزّن وفق سياسة الخدمة وإعدادات الخصوصية",
+            "لأن الذكاء الاصطناعي يمنع المستخدم من حفظ ملفاته المدرسية",
+            "لأنها توقف عمل لوحة المفاتيح تلقائيًا"
+          ],
+          correct: 0,
+          explanation: "المعلومات المكتوبة أو المرفوعة قد تُعالج أو تُخزّن وفق سياسة الخدمة وإعدادات الخصوصية وقد تُستخدم لتحسين النماذج."
+        },
+        {
+          id: "q2",
+          type: "tf",
+          conceptId: "u1",
+          conceptLabel: "مشاركة بيانات الآخرين والأسرار",
+          question: "من المقبول مشاركة معلومات الآخرين الخاصة مع أداة ذكاء اصطناعي دون استئذانهم ما دمت تكتبها بنفسك.",
+          options: ["صح", "خطأ"],
+          correct: 1,
+          explanation: "لا يجوز مشاركة بيانات الآخرين أو معلوماتهم الخاصة دون الحصول على إذنهم."
+        },
+        {
+          id: "q3",
+          type: "mc",
+          conceptId: "u2",
+          conceptLabel: "سرقة الهوية والاحتيال الإلكتروني",
+          question: "استغلال المعلومات الشخصية لانتحال شخصية الفرد أو استخدام بياناته بطريقة غير مشروعة يسمى:",
+          options: ["سرقة الهوية", "الضغط الصوتي", "تنسيق الفقرات"],
+          correct: 0,
+          explanation: "سرقة الهوية تعني استغلال المعلومات لانتحال شخصية المستخدم أو استخدام بياناته دون وجه حق."
+        },
+        {
+          id: "q4",
+          type: "multi",
+          conceptId: "u2",
+          conceptLabel: "مخاطر تسريب المعلومات الشخصية",
+          question: "اختر جميع المخاطر المحتملة التي قد تنجم عن مشاركة المعلومات الشخصية:",
+          options: [
+            "الاحتيال الإلكتروني عبر رسائل تبدو موثوقة",
+            "انتهاك الخصوصية والإضرار بالسمعة",
+            "زيادة سعة البطارية تلقائيًا",
+            "الابتزاز أو التنمر الإلكتروني"
+          ],
+          correct: [0, 1, 3],
+          explanation: "من المخاطر الواردة في الدرس: الاحتيال الإلكتروني، انتهاك الخصوصية، والابتزاز أو التنمر الإلكتروني."
+        },
+        {
+          id: "q5",
+          type: "tf",
+          conceptId: "u3",
+          conceptLabel: "البصمة الرقمية الدائمة",
+          question: "قد تبقى بعض المعلومات متاحة أو محفوظة لفترات طويلة حتى بعد حذف المحادثة من واجهة التطبيق.",
+          options: ["صح", "خطأ"],
+          correct: 0,
+          explanation: "تكوين بصمة رقمية دائمة يعني إمكانية بقاء بعض المعلومات أو السجلات لفترات طويلة حتى بعد الحذف من الواجهة."
+        },
+        {
+          id: "q6",
+          type: "multi",
+          conceptId: "u4",
+          conceptLabel: "قواعد الاستخدام الآمن",
+          question: "حدّد السلوكيات التي تمثل قواعد الاستخدام الآمن للذكاء الاصطناعي:",
+          options: [
+            "عدم مشاركة الأسرار والمعلومات الشخصية",
+            "الحفاظ على كلمات المرور ورموز التحقق",
+            "الحذر من رفع الصور والوثائق والملفات السرية",
+            "إرسال كلمة المرور لأي أداة تطلبها"
+          ],
+          correct: [0, 1, 2],
+          explanation: "من قواعد الاستخدام الآمن: عدم مشاركة الأسرار، حفظ كلمات المرور، والحذر من رفع الصور والملفات."
+        },
+        {
+          id: "q7",
+          type: "mc",
+          conceptId: "u5",
+          conceptLabel: "إعدادات الخصوصية والتحقق من المعلومات",
+          question: "ما الهدف من مراجعة إعدادات الخصوصية في تطبيق الذكاء الاصطناعي؟",
+          options: [
+            "معرفة سياسة الخصوصية وخيارات حفظ المحادثات واستخدام البيانات",
+            "تغيير لون شاشة الهاتف فقط",
+            "تعطيل خاصية البحث في المتصفح"
+          ],
+          correct: 0,
+          explanation: "مراجعة إعدادات الخصوصية تساعدك على فهم سياسة الخصوصية وكيفية حفظ المحادثات واستخدام البيانات."
+        },
+        {
+          id: "q8",
+          type: "tf",
+          conceptId: "u5",
+          conceptLabel: "عدم الثقة المطلقة بالذكاء الاصطناعي",
+          question: "ينبغي الوثوق بكل ما يقدمه الذكاء الاصطناعي والتعامل معه كصديق بشري يحفظ الأسرار دائمًا.",
+          options: ["صح", "خطأ"],
+          correct: 1,
+          explanation: "القاعدة الصحيحة: لا تثق بكل ما يقدمه الذكاء الاصطناعي، وتحقق من المعلومات ولا تعامله كشخص يضمن حفظ الأسرار."
+        },
+        {
+          id: "q9",
+          type: "order",
+          conceptId: "u6",
+          conceptLabel: "خطوات التصرف بعد مشاركة المعلومات الخاصة",
+          question: "رتّب الإجراءات التالية بالترتيب الصحيح عند مشاركة معلومة شخصية بالخطأ:",
+          steps: [
+            "التوقف عن مشاركة المزيد من المعلومات",
+            "حذف المعلومات أو المحادثة إن أمكن",
+            "تغيير كلمات المرور وتفعيل المصادقة الثنائية",
+            "إخبار ولي الأمر أو مسؤول عند التهديد واستخدام الإبلاغ"
+          ],
+          correctOrder: [0, 1, 2, 3],
+          explanation: "التسلسل الصحيح يبدأ بالتوقف عن المشاركة، ثم الحذف، ثم تغيير كلمات المرور وتفعيل المصادقة الثنائية، ثم إخبار المسؤول والإبلاغ."
+        },
+        {
+          id: "q10",
+          type: "match",
+          conceptId: "u4",
+          conceptLabel: "ربط السلوك الآمن بالموقف المناسب",
+          promptPairs: {
+            left: ["موقف مريب أو تهديد", "رفع صور وملفات خاصة", "حساب تم مشاركة كلمته"],
+            right: [
+              "تغيير كلمة المرور وتفعيل المصادقة الثنائية",
+              "استشارة ولي الأمر أو المعلم واستخدام الإبلاغ",
+              "تجنّب رفعها حمايةً للخصوصية"
+            ],
+            // left[i] -> right[map[i]]
+            correctMap: { 0: 1, 1: 2, 2: 0 }
+          },
+          question: "طابق كل موقف مع الإجراء الأنسب له:",
+          explanation: "كل موقف يتطلب الاستجابة المناسبة: تجنّب رفع الصور والملفات الخاصة، تغيير كلمة المرور وتفعيل المصادقة الثنائية عند تسربها، واستشارة الموثوقين والإبلاغ عند الموقف المريب."
+        }
+      ],
+
+      badges: [
+        { id: "lesson_done", icon: "🏆", title: "أنجزت الدرس", desc: "إتمام وحدات الشرح والمراجعة والأنشطة" },
+        { id: "excellent_perf", icon: "⭐", title: "أداء متميز", desc: "الحصول على ٩٠٪ فأكثر في الاختبار" },
+        { id: "expert_points", icon: "🎯", title: "خبير", desc: "الوصول إلى ٣٥ نقطة أو أكثر" },
+        { id: "golden_streak", icon: "🔥", title: "سلسلة ذهبية", desc: "تحقيق سلسلة إجابات صحيحة متتالية (٥ فأكثر)" }
+      ]
+    };
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // حالة التطبيق المحفوظة في LocalStorage
+    // ═══════════════════════════════════════════════════════════════════════════
+    const STORAGE_KEY = "ai_secrets_platform_bahrain_v1";
+
+    function createDefaultState() {
+      return {
+        started: false,
+        student: {
+          name: "",
+          grade: "الأول الإعدادي",
+          className: "١/أ",
+          date: getTodayArabicDate()
+        },
+        points: 0,
+        streak: 0,
+        maxStreak: 0,
+        quizAttempts: 0,
+        completedUnits: [],
+        quickAnswered: {},
+        reviewCompleted: false,
+        completedActivities: [],
+        lastQuizResult: null, // { score, total, percentage, level, correctCount, wrongCount, details: [] }
+        badges: []
+      };
+    }
+
+    let state = loadState();
+    let currentTab = "dashboard";
+    let currentUnitIndex = 0;
+    let currentFcIndex = 0;
+    let currentActivityIndex = 0;
+
+    // حالة النشاطات التفاعلية المؤقتة
+    let pickedMatchTerm = null;
+    let matchedPairsMap = {};
+    let orderedStepsSelection = [];
+    let classifiedItemsMap = {};
+    let pickedClassifyItem = null;
+
+    // حالة الاختبار المؤقتة
+    let quizActive = false;
+    let quizIndex = 0;
+    let quizAnswers = {};
+    let quizTimeLeft = CONTENT_SETTINGS.quizTimeSeconds;
+    let quizTimerId = null;
+
+    // الصوت والليزر
+    let soundEnabled = true;
+    let audioCtx = null;
+    let laserActive = true;
+
+    function getTodayArabicDate() {
+      const now = new Date();
+      return now.toLocaleDateString("ar-EG", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    function toAr(num) {
+      const map = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+      return String(num).replace(/\d/g, (d) => map[Number(d)]);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(createDefaultState(), parsed, {
+          student: Object.assign(createDefaultState().student, parsed.student || {})
+        });
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // تجاهل خطأ التخزين إن وُجد
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // المؤثرات الصوتية عبر Web Audio API (بدون ملفات خارجية، بعد تفاعل المستخدم)
+    // ═══════════════════════════════════════════════════════════════════════════
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.22);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "badge") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        }
+      } catch {
+        // تجاهل إن لم يدعم المتصفح الصوت
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("soundToggleBtn");
+      btn.textContent = soundEnabled ? "🔊 الصوت مفعّل" : "🔇 الصوت مكتوم";
+      if (soundEnabled) playTone("correct");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // وضع المعلم + مؤشر الليزر + ملء الشاشة
+    // ═══════════════════════════════════════════════════════════════════════════
+    function toggleTeacherMode() {
+      const isTeacher = document.body.classList.toggle("teacher-mode");
+      const btn = document.getElementById("teacherModeBtn");
+      btn.textContent = isTeacher ? "🎤 وضع المعلم نشط" : "🎤 وضع العرض للمعلم";
+      if (isTeacher && laserActive) {
+        document.body.classList.add("laser-active");
+      } else {
+        document.body.classList.remove("laser-active");
+      }
+      playTone("correct");
+    }
+
+    function toggleLaser() {
+      laserActive = !laserActive;
+      const btn = document.getElementById("laserToggleBtn");
+      btn.textContent = laserActive ? "🔴 إيقاف الليزر" : "⚪ تفعيل الليزر";
+      if (document.body.classList.contains("teacher-mode") && laserActive) {
+        document.body.classList.add("laser-active");
+      } else {
+        document.body.classList.remove("laser-active");
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function updateLaserPosition(clientX, clientY) {
+      const dot = document.getElementById("laserDot");
+      if (dot && document.body.classList.contains("laser-active")) {
+        dot.style.left = clientX + "px";
+        dot.style.top = clientY + "px";
+      }
+    }
+
+    window.addEventListener("mousemove", (e) => updateLaserPosition(e.clientX, e.clientY));
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) {
+        updateLaserPosition(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // الكونفيتي الداخلي للدرجة الممتازة
+    // ═══════════════════════════════════════════════════════════════════════════
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#0284c7", "#4f46e5", "#10b981", "#f59e0b", "#ec4899"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        w: 7 + Math.random() * 7,
+        h: 5 + Math.random() * 6,
+        vy: 2.5 + Math.random() * 4.5,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: -0.1 + Math.random() * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function tick() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frames < 170) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // نظام التحفيز والنقاط والشارات ونسبة الإنجاز
+    // ═══════════════════════════════════════════════════════════════════════════
+    function awardPoints(pts, isCorrectAnswer = true) {
+      state.points += pts;
+      if (isCorrectAnswer) {
+        state.streak += 1;
+        if (state.streak > state.maxStreak) {
+          state.maxStreak = state.streak;
+        }
+      }
+      evaluateBadges();
+      saveState();
+      refreshDashboardUI();
+    }
+
+    function resetStreak() {
+      state.streak = 0;
+      saveState();
+      refreshDashboardUI();
+    }
+
+    function unlockBadge(badgeId) {
+      if (!state.badges.includes(badgeId)) {
+        state.badges.push(badgeId);
+        playTone("badge");
+      }
+    }
+
+    function evaluateBadges() {
+      const allUnitsDone = state.completedUnits.length >= CONTENT_SETTINGS.units.length;
+      const allActsDone = state.completedActivities.length >= CONTENT_SETTINGS.activities.length;
+      if (allUnitsDone && state.reviewCompleted && allActsDone) {
+        unlockBadge("lesson_done");
+      }
+      if (state.lastQuizResult && state.lastQuizResult.percentage >= CONTENT_SETTINGS.passOrExcellentThreshold) {
+        unlockBadge("excellent_perf");
+      }
+      if (state.points >= 35) {
+        unlockBadge("expert_points");
+      }
+      if (state.maxStreak >= 5 || state.streak >= 5) {
+        unlockBadge("golden_streak");
+      }
+    }
+
+    function calculateProgressPercentage() {
+      const totalSteps =
+        CONTENT_SETTINGS.units.length +
+        1 + // المراجعة
+        CONTENT_SETTINGS.activities.length +
+        1; // الاختبار
+
+      let done =
+        state.completedUnits.length +
+        (state.reviewCompleted ? 1 : 0) +
+        state.completedActivities.length +
+        (state.lastQuizResult ? 1 : 0);
+
+      return Math.min(100, Math.round((done / totalSteps) * 100));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // شاشة البداية وحفظ البيانات
+    // ═══════════════════════════════════════════════════════════════════════════
+    function hydrateHeaderAndStart() {
+      document.getElementById("headerSchoolName").textContent = CONTENT_SETTINGS.schoolName;
+      document.getElementById("headerSubjectLesson").textContent =
+        `${CONTENT_SETTINGS.subject} • ${CONTENT_SETTINGS.lessonTitle}`;
+      document.getElementById("startSubjectBadge").textContent =
+        `${CONTENT_SETTINGS.subject} • ${CONTENT_SETTINGS.stage}`;
+      document.getElementById("startLessonTitle").textContent = CONTENT_SETTINGS.lessonTitle;
+      document.getElementById("startLessonDesc").textContent = CONTENT_SETTINGS.lessonSubtitle;
+      document.getElementById("startTeacherPill").textContent = `👨‍🏫 المعلم: ${CONTENT_SETTINGS.teacherName}`;
+
+      if (!state.student.date) {
+        state.student.date = getTodayArabicDate();
+      }
+      document.getElementById("studentDateDisplay").value = state.student.date;
+      if (state.student.name) {
+        document.getElementById("studentNameInput").value = state.student.name;
+      }
+      if (state.student.grade) {
+        document.getElementById("studentGradeInput").value = state.student.grade;
+      }
+      if (state.student.className) {
+        document.getElementById("studentClassInput").value = state.student.className;
+      }
+    }
+
+    function handleStartSubmit(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("studentNameInput");
+      const gradeInput = document.getElementById("studentGradeInput");
+      const classInput = document.getElementById("studentClassInput");
+      const errBox = document.getElementById("startErrorMsg");
+
+      const cleanName = nameInput.value.trim();
+      if (!cleanName) {
+        errBox.style.display = "block";
+        nameInput.focus();
+        playTone("wrong");
+        return;
+      }
+
+      errBox.style.display = "none";
+      state.started = true;
+      state.student.name = cleanName;
+      state.student.grade = gradeInput.value;
+      state.student.className = classInput.value.trim() || "١/أ";
+      state.student.date = getTodayArabicDate();
+      saveState();
+
+      playTone("correct");
+      enterWorkspace();
+    }
+
+    function enterWorkspace() {
+      if (!state.started || !state.student.name.trim()) {
+        document.getElementById("startScreen").style.display = "grid";
+        document.getElementById("appWorkspace").style.display = "none";
+        document.getElementById("reportHeaderBtn").style.display = "none";
+        return;
+      }
+
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("appWorkspace").style.display = "block";
+      document.getElementById("reportHeaderBtn").style.display = "inline-flex";
+
+      refreshDashboardUI();
+      renderUnit(currentUnitIndex);
+      renderFlashcard();
+      renderActivitySelector();
+      renderActivity(currentActivityIndex);
+      renderQuizEntryOrQuestion();
+      renderResultSection();
+      renderFeedbackSection();
+      switchTab(currentTab);
+    }
+
+    function confirmResetData() {
+      const ok = window.confirm(
+        `يا ${state.student.name}، هل أنت متأكد من رغبتك في مسح جميع بياناتك وتقدمك ونقاطك ونتائجك من هذا الجهاز؟`
+      );
+      if (!ok) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      currentTab = "dashboard";
+      currentUnitIndex = 0;
+      currentFcIndex = 0;
+      currentActivityIndex = 0;
+      quizActive = false;
+      clearInterval(quizTimerId);
+      hydrateHeaderAndStart();
+      enterWorkspace();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // التنقل بين التبويبات السبعة
+    // ═══════════════════════════════════════════════════════════════════════════
+    function switchTab(tabName) {
+      if (!state.started || !state.student.name.trim()) return;
+      currentTab = tabName;
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.style.display = panel.id === `tab-${tabName}` ? "block" : "none";
+      });
+
+      if (tabName === "dashboard") refreshDashboardUI();
+      if (tabName === "learn") renderUnit(currentUnitIndex);
+      if (tabName === "flashcards") renderFlashcard();
+      if (tabName === "activities") renderActivity(currentActivityIndex);
+      if (tabName === "quiz") renderQuizEntryOrQuestion();
+      if (tabName === "result") renderResultSection();
+      if (tabName === "feedback") renderFeedbackSection();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // تحديث لوحة التحكم
+    // ═══════════════════════════════════════════════════════════════════════════
+    function refreshDashboardUI() {
+      const name = state.student.name || "بطلنا";
+      document.getElementById("dashWelcomeTitle").textContent = `مرحبًا بك يا ${name} 👋`;
+      document.getElementById("dashStudentMeta").textContent =
+        `الصف: ${state.student.grade} • الفصل: ${state.student.className} • التاريخ: ${state.student.date} • المعلم: ${CONTENT_SETTINGS.teacherName}`;
+
+      const pct = calculateProgressPercentage();
+      document.getElementById("dashProgressText").textContent = `${toAr(pct)}٪`;
+      document.getElementById("dashProgressFill").style.width = `${pct}%`;
+      document.getElementById("dashProgressBar").setAttribute("aria-valuenow", pct);
+
+      document.getElementById("statPoints").textContent = toAr(state.points);
+      document.getElementById("statStreak").textContent = toAr(state.streak);
+      document.getElementById("statBadges").textContent =
+        `${toAr(state.badges.length)} / ${toAr(CONTENT_SETTINGS.badges.length)}`;
+      document.getElementById("statAttempts").textContent = toAr(state.quizAttempts);
+
+      const badgesBox = document.getElementById("badgesContainer");
+      badgesBox.innerHTML = CONTENT_SETTINGS.badges
+        .map((b) => {
+          const unlocked = state.badges.includes(b.id);
+          return `
+            <div class="badge-item ${unlocked ? "unlocked" : ""}">
+              <div style="font-size:1.35rem; font-weight:900;">${b.icon} ${b.title}</div>
+              <div style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;">${b.desc}</div>
+              <div style="margin-top:0.4rem; font-size:0.8rem; font-weight:800; color:${unlocked ? "#065f46" : "#64748b"};">
+                ${unlocked ? "✅ تم الحصول على الشارة" : "🔒 لم تُفتح بعد"}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // قسم الشرح (٦ وحدات)
+    // ═══════════════════════════════════════════════════════════════════════════
+    function renderUnit(idx) {
+      currentUnitIndex = Math.max(0, Math.min(idx, CONTENT_SETTINGS.units.length - 1));
+      const unit = CONTENT_SETTINGS.units[currentUnitIndex];
+      const total = CONTENT_SETTINGS.units.length;
+      const savedQ = state.quickAnswered[unit.id];
+
+      const card = document.getElementById("learnUnitCard");
+      card.innerHTML = `
+        <div class="unit-anim">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem;">
+            <span class="lesson-badge">الجزء ${toAr(currentUnitIndex + 1)} من ${toAr(total)}</span>
+            <span class="meta-pill">${state.completedUnits.includes(unit.id) ? "✅ وحدة مكتملة" : "📖 قيد الاطلاع"}</span>
+          </div>
+
+          <h2 style="font-size:1.4rem; font-weight:900; margin-bottom:0.75rem;">${unit.icon} ${unit.title}</h2>
+
+          ${unit.paragraphs.map((p) => `<p style="margin-bottom:0.65rem; font-size:1rem;">${p}</p>`).join("")}
+
+          <div class="important-note" tabindex="0">
+            <span>⚠️ ${unit.importantNote}</span>
+            <span class="tooltip-popup" role="tooltip">${unit.tooltipText}</span>
+          </div>
+
+          <div class="reveal-box" tabindex="0" role="button" onclick="this.classList.toggle('revealed')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.classList.toggle('revealed');}">
+            <div style="font-weight:800; color:var(--primary-dark);">🔍 ${unit.revealLabel}</div>
+            <div class="reveal-content">${unit.revealText}</div>
+          </div>
+
+          <div class="example-box">
+            <div style="font-weight:800; color:var(--accent); margin-bottom:0.25rem;">💡 مثال توضيحي</div>
+            <p style="font-size:0.95rem;">${unit.exampleText}</p>
+          </div>
+
+          <button type="button" class="accordion-btn" aria-expanded="false" onclick="toggleAccordion(this)">
+            <span>📌 ${unit.accordionTitle}</span>
+            <span>▾</span>
+          </button>
+          <div class="accordion-panel">
+            <p style="font-size:0.94rem;">${unit.accordionText}</p>
+          </div>
+
+          <div style="margin-top:1.25rem; padding:1rem; border-radius:var(--radius-sm); background:var(--surface-alt); border:1px solid var(--border);">
+            <div style="font-weight:800; margin-bottom:0.65rem;">⚡ ${unit.quickQuestion.question}</div>
+            ${unit.quickQuestion.options
+              .map((opt, oIdx) => {
+                let extraClass = "";
+                if (savedQ !== undefined) {
+                  if (oIdx === unit.quickQuestion.correctIndex) extraClass = "correct-mark";
+                  else if (oIdx === savedQ) extraClass = "wrong-mark";
+                }
+                return `<button type="button" class="option-btn ${extraClass}" onclick="answerQuickQuestion('${unit.id}', ${oIdx})">${opt}</button>`;
+              })
+              .join("")}
+            <div class="feedback-box ${savedQ !== undefined ? "show " + (savedQ === unit.quickQuestion.correctIndex ? "ok" : "err") : ""}" id="quickFeedback-${unit.id}">
+              ${
+                savedQ !== undefined
+                  ? savedQ === unit.quickQuestion.correctIndex
+                    ? `✅ إجابة صحيحة! أحسنت يا ${state.student.name}! ${unit.quickQuestion.explanation}`
+                    : `❌ لاحظ أنها غير صحيحة، حاول مرة أخرى. ${unit.quickQuestion.explanation}`
+                  : ""
+              }
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-top:1.5rem;">
+            <button type="button" class="btn btn-secondary" ${currentUnitIndex === 0 ? "disabled" : ""} onclick="renderUnit(${currentUnitIndex - 1})">
+              ➡️ السابق
+            </button>
+            <button type="button" class="btn btn-primary" onclick="goNextUnit()">
+              ${currentUnitIndex === total - 1 ? "إتمام الشرح والانتقال للمراجعة 🔄" : "التالي ⬅️"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAccordion(btn) {
+      const panel = btn.nextElementSibling;
+      const isOpen = panel.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function answerQuickQuestion(unitId, chosenIdx) {
+      const unit = CONTENT_SETTINGS.units.find((u) => u.id === unitId);
+      if (!unit) return;
+      const isCorrect = chosenIdx === unit.quickQuestion.correctIndex;
+      const firstTimeCorrect = state.quickAnswered[unitId] !== unit.quickQuestion.correctIndex && isCorrect;
+      state.quickAnswered[unitId] = chosenIdx;
+
+      if (isCorrect) {
+        playTone("correct");
+        if (firstTimeCorrect) {
+          awardPoints(2, true);
+        } else {
+          state.streak += 1;
+          if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+          evaluateBadges();
+          saveState();
+          refreshDashboardUI();
+        }
+      } else {
+        playTone("wrong");
+        resetStreak();
+      }
+
+      renderUnit(currentUnitIndex);
+      const fb = document.getElementById(`quickFeedback-${unitId}`);
+      if (fb) {
+        fb.className = `feedback-box show ${isCorrect ? "ok" : "err"}`;
+        fb.textContent = isCorrect
+          ? `✅ إجابة صحيحة! أحسنت يا ${state.student.name}! ${unit.quickQuestion.explanation}`
+          : `❌ لاحظ أنها غير صحيحة، حاول مرة أخرى. ${unit.quickQuestion.explanation}`;
+      }
+    }
+
+    function goNextUnit() {
+      const unit = CONTENT_SETTINGS.units[currentUnitIndex];
+      if (!state.completedUnits.includes(unit.id)) {
+        state.completedUnits.push(unit.id);
+        awardPoints(2, false);
+      } else {
+        saveState();
+      }
+
+      if (currentUnitIndex < CONTENT_SETTINGS.units.length - 1) {
+        renderUnit(currentUnitIndex + 1);
+      } else {
+        switchTab("flashcards");
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // قسم المراجعة (١٠ بطاقات ثلاثية الأبعاد)
+    // ═══════════════════════════════════════════════════════════════════════════
+    function renderFlashcard() {
+      const cards = CONTENT_SETTINGS.flashcards;
+      const item = cards[currentFcIndex];
+      document.getElementById("fcCounter").textContent =
+        `بطاقة ${toAr(currentFcIndex + 1)} من ${toAr(cards.length)}`;
+      document.getElementById("fcQuestionText").textContent = item.q;
+      document.getElementById("fcAnswerText").textContent = item.a;
+      document.getElementById("flashcardScene").classList.remove("flipped");
+    }
+
+    function flipFlashcard() {
+      document.getElementById("flashcardScene").classList.toggle("flipped");
+    }
+
+    function prevFlashcard() {
+      const total = CONTENT_SETTINGS.flashcards.length;
+      currentFcIndex = (currentFcIndex - 1 + total) % total;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      const total = CONTENT_SETTINGS.flashcards.length;
+      currentFcIndex = (currentFcIndex + 1) % total;
+      renderFlashcard();
+    }
+
+    function finishFlashcardsReview() {
+      const fb = document.getElementById("fcFeedback");
+      if (!state.reviewCompleted) {
+        state.reviewCompleted = true;
+        awardPoints(10, false);
+        playTone("badge");
+        fb.className = "feedback-box show ok";
+        fb.textContent = `✅ أحسنت يا ${state.student.name}! أتممت مراجعة البطاقات وحصلت على +١٠ نقاط.`;
+      } else {
+        fb.className = "feedback-box show ok";
+        fb.textContent = `✅ أحسنت يا ${state.student.name}! لقد أتممت هذه المراجعة مسبقًا.`;
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // قسم الأنشطة التفاعلية (٥ أنشطة)
+    // ═══════════════════════════════════════════════════════════════════════════
+    function renderActivitySelector() {
+      const wrap = document.getElementById("activitySelectorButtons");
+      wrap.innerHTML = CONTENT_SETTINGS.activities
+        .map((act, idx) => {
+          const done = state.completedActivities.includes(act.id);
+          const active = idx === currentActivityIndex;
+          return `
+            <button type="button" class="btn btn-sm ${active ? "btn-primary" : "btn-secondary"}" onclick="selectActivity(${idx})">
+              ${done ? "✅" : "🎯"} ${toAr(idx + 1)}
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function selectActivity(idx) {
+      currentActivityIndex = idx;
+      pickedMatchTerm = null;
+      matchedPairsMap = {};
+      orderedStepsSelection = [];
+      classifiedItemsMap = {};
+      pickedClassifyItem = null;
+      renderActivitySelector();
+      renderActivity(idx);
+    }
+
+    function showActivityFeedback(isCorrect, customNote = "") {
+      const fb = document.getElementById("actFeedback");
+      const name = state.student.name || "بطلنا";
+      const act = CONTENT_SETTINGS.activities[currentActivityIndex];
+
+      if (isCorrect) {
+        playTone("correct");
+        if (!state.completedActivities.includes(act.id)) {
+          state.completedActivities.push(act.id);
+          awardPoints(5, true);
+          renderActivitySelector();
+        } else {
+          state.streak += 1;
+          if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+          evaluateBadges();
+          saveState();
+          refreshDashboardUI();
+        }
+        fb.className = "feedback-box show ok";
+        fb.textContent = `✅ إجابة صحيحة! أحسنت يا ${name} 🎉 ${customNote}`;
+      } else {
+        playTone("wrong");
+        resetStreak();
+        fb.className = "feedback-box show err";
+        fb.textContent = `❌ لاحظ أنها غير صحيحة، حاول مرة أخرى ${customNote}`;
+      }
+    }
+
+    function renderActivity(idx) {
+      const act = CONTENT_SETTINGS.activities[idx];
+      const stage = document.getElementById("activityStage");
+
+      let bodyHtml = "";
+
+      if (act.type === "choice" || act.type === "tf") {
+        bodyHtml = act.options
+          .map(
+            (opt, oIdx) =>
+              `<button type="button" class="option-btn" onclick="checkSimpleActivity(${oIdx})">${opt}</button>`
+          )
+          .join("");
+      } else if (act.type === "match") {
+        const shuffledMatches = [...act.pairs].sort((a, b) => a.match.localeCompare(b.match, "ar"));
+        bodyHtml = `
+          <div class="match-grid">
+            <div>
+              <div style="font-weight:800; margin-bottom:0.4rem;">المصطلح / المفهوم</div>
+              ${act.pairs
+                .map((p) => {
+                  const done = Boolean(matchedPairsMap[p.id]);
+                  const isPicked = pickedMatchTerm === p.id;
+                  return `
+                    <button type="button" class="option-btn ${isPicked ? "selected" : ""} ${done ? "correct-mark" : ""}" onclick="pickMatchTerm('${p.id}')">
+                      ${done ? "✅ " : ""}${p.term}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+            <div>
+              <div style="font-weight:800; margin-bottom:0.4rem;">الوصف الصحيح</div>
+              ${shuffledMatches
+                .map(
+                  (m) => `
+                  <button type="button" class="option-btn" onclick="pickMatchTarget('${m.id}')">
+                    ${m.match}
+                  </button>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      } else if (act.type === "order") {
+        bodyHtml = `
+          <div style="margin-bottom:0.75rem;">
+            <div style="font-weight:800; margin-bottom:0.4rem;">الخطوات المتاحة:</div>
+            ${act.steps
+              .map((st, sIdx) => {
+                const chosen = orderedStepsSelection.includes(sIdx);
+                return `
+                  <button type="button" class="option-btn ${chosen ? "selected" : ""}" ${chosen ? "disabled" : ""} onclick="addOrderedStep(${sIdx})">
+                    ${st}
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.85rem;">
+            <div style="font-weight:800; margin-bottom:0.4rem;">ترتيبك الحالي:</div>
+            ${
+              orderedStepsSelection.length === 0
+                ? `<p style="color:var(--text-muted); font-size:0.9rem;">لم تختر أي خطوة بعد.</p>`
+                : orderedStepsSelection
+                    .map(
+                      (sIdx, pos) =>
+                        `<div style="font-weight:700; margin-bottom:0.3rem;">${toAr(pos + 1)}. ${act.steps[sIdx]}</div>`
+                    )
+                    .join("")
+            }
+            <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="verifyOrderActivity()">التحقق من الترتيب</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetOrderActivity()">إعادة الترتيب</button>
+            </div>
+          </div>
+        `;
+      } else if (act.type === "classify") {
+        const remaining = act.items.filter((it) => !classifiedItemsMap[it.id]);
+        bodyHtml = `
+          <div style="margin-bottom:0.85rem;">
+            <div style="font-weight:800; margin-bottom:0.45rem;">العناصر (اسحبها إلى الصندوق أو انقر عليها ثم انقر على الصندوق):</div>
+            <div>
+              ${remaining
+                .map(
+                  (it) => `
+                  <div class="draggable-chip ${pickedClassifyItem === it.id ? "active-pick" : ""}"
+                       draggable="true"
+                       tabindex="0"
+                       ondragstart="onChipDragStart(event, '${it.id}')"
+                       onclick="togglePickClassifyItem('${it.id}')"
+                       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePickClassifyItem('${it.id}');}">
+                    <span>${it.text}</span>
+                    <span>✋</span>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="match-grid">
+            ${act.categories
+              .map((cat) => {
+                const placed = act.items.filter((it) => classifiedItemsMap[it.id] === cat.id);
+                return `
+                  <div class="drop-zone"
+                       ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                       ondragleave="this.classList.remove('drag-over');"
+                       ondrop="onZoneDrop(event, '${cat.id}', this)"
+                       onclick="dropPickedIntoZone('${cat.id}')">
+                    <div style="font-weight:900; margin-bottom:0.5rem;">${cat.label}</div>
+                    ${placed
+                      .map(
+                        (p) =>
+                          `<div class="draggable-chip" style="border-color:var(--success-border); background:var(--success-bg);">✅ ${p.text}</div>`
+                      )
+                      .join("")}
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+
+          <div style="display:flex; gap:0.5rem; margin-top:0.85rem;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="verifyClassifyActivity()">التحقق من التصنيف</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetClassifyActivity()">إعادة التصنيف</button>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="unit-anim">
+          <h3 style="font-size:1.18rem; font-weight:900; margin-bottom:0.4rem;">${act.title}</h3>
+          <p style="font-weight:700; margin-bottom:0.9rem;">${act.prompt}</p>
+          ${bodyHtml}
+          <div style="margin-top:0.75rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleHintBox()">💡 تلميح</button>
+            ${
+              idx < CONTENT_SETTINGS.activities.length - 1
+                ? `<button type="button" class="btn btn-primary btn-sm" onclick="selectActivity(${idx + 1})">النشاط التالي ⬅️</button>`
+                : `<button type="button" class="btn btn-success btn-sm" onclick="switchTab('quiz')">الانتقال إلى الاختبار 📝</button>`
+            }
+          </div>
+          <div class="hint-box" id="actHintBox">${act.hint}</div>
+          <div class="feedback-box" id="actFeedback"></div>
+        </div>
+      `;
+    }
+
+    function toggleHintBox() {
+      document.getElementById("actHintBox")?.classList.toggle("show");
+    }
+
+    function checkSimpleActivity(chosenIdx) {
+      const act = CONTENT_SETTINGS.activities[currentActivityIndex];
+      showActivityFeedback(chosenIdx === act.correctIndex);
+    }
+
+    function pickMatchTerm(termId) {
+      pickedMatchTerm = termId;
+      renderActivity(currentActivityIndex);
+    }
+
+    function pickMatchTarget(targetId) {
+      const act = CONTENT_SETTINGS.activities[currentActivityIndex];
+      if (!pickedMatchTerm) {
+        showActivityFeedback(false, "(اختر المصطلح أولًا ثم اختر وصفه)");
+        return;
+      }
+      if (pickedMatchTerm === targetId) {
+        matchedPairsMap[targetId] = true;
+        pickedMatchTerm = null;
+        renderActivity(currentActivityIndex);
+        if (Object.keys(matchedPairsMap).length === act.pairs.length) {
+          showActivityFeedback(true);
+        } else {
+          playTone("correct");
+        }
+      } else {
+        pickedMatchTerm = null;
+        renderActivity(currentActivityIndex);
+        showActivityFeedback(false);
+      }
+    }
+
+    function addOrderedStep(stepIdx) {
+      if (!orderedStepsSelection.includes(stepIdx)) {
+        orderedStepsSelection.push(stepIdx);
+        renderActivity(currentActivityIndex);
+      }
+    }
+
+    function resetOrderActivity() {
+      orderedStepsSelection = [];
+      renderActivity(currentActivityIndex);
+    }
+
+    function verifyOrderActivity() {
+      const act = CONTENT_SETTINGS.activities[currentActivityIndex];
+      if (orderedStepsSelection.length !== act.steps.length) {
+        showActivityFeedback(false, "(أكمل اختيار جميع الخطوات أولًا)");
+        return;
+      }
+      const isRight = orderedStepsSelection.every((val, idx) => val === idx);
+      showActivityFeedback(isRight);
+    }
+
+    function onChipDragStart(ev, itemId) {
+      ev.dataTransfer.setData("text/plain", itemId);
+    }
+
+    function onZoneDrop(ev, catId, zoneEl) {
+      ev.preventDefault();
+      zoneEl.classList.remove("drag-over");
+      const itemId = ev.dataTransfer.getData("text/plain");
+      if (itemId) {
+        classifiedItemsMap[itemId] = catId;
+        pickedClassifyItem = null;
+        renderActivity(currentActivityIndex);
+      }
+    }
+
+    function togglePickClassifyItem(itemId) {
+      pickedClassifyItem = pickedClassifyItem === itemId ? null : itemId;
+      renderActivity(currentActivityIndex);
+    }
+
+    function dropPickedIntoZone(catId) {
+      if (!pickedClassifyItem) return;
+      classifiedItemsMap[pickedClassifyItem] = catId;
+      pickedClassifyItem = null;
+      renderActivity(currentActivityIndex);
+    }
+
+    function resetClassifyActivity() {
+      classifiedItemsMap = {};
+      pickedClassifyItem = null;
+      renderActivity(currentActivityIndex);
+    }
+
+    function verifyClassifyActivity() {
+      const act = CONTENT_SETTINGS.activities[currentActivityIndex];
+      const allClassified = act.items.every((it) => Boolean(classifiedItemsMap[it.id]));
+      if (!allClassified) {
+        showActivityFeedback(false, "(صنّف جميع العناصر أولًا)");
+        return;
+      }
+      const allCorrect = act.items.every((it) => classifiedItemsMap[it.id] === it.cat);
+      showActivityFeedback(allCorrect);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // قسم الاختبار (١٠ أسئلة متنوعة + مؤقت + إنهاء تلقائي)
+    // ═══════════════════════════════════════════════════════════════════════════
+    function renderQuizEntryOrQuestion() {
+      const container = document.getElementById("quizContainer");
+      const totalQ = CONTENT_SETTINGS.quizQuestions.length;
+
+      if (!quizActive) {
+        const mins = Math.floor(CONTENT_SETTINGS.quizTimeSeconds / 60);
+        container.innerHTML = `
+          <div class="unit-anim" style="text-align:center; max-width:620px; margin:0 auto;">
+            <span class="lesson-badge">اختبار تقويمي شامل</span>
+            <h2 style="font-size:1.55rem; font-weight:900; margin-bottom:0.75rem;">📝 اختبار درس: ${CONTENT_SETTINGS.lessonTitle}</h2>
+            <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:1.1rem; text-align:right; margin-bottom:1.25rem;">
+              <p style="margin-bottom:0.4rem;"><strong>الطالب:</strong> ${state.student.name}</p>
+              <p style="margin-bottom:0.4rem;"><strong>عدد الأسئلة:</strong> ${toAr(totalQ)} أسئلة متنوعة</p>
+              <p style="margin-bottom:0.4rem;"><strong>الدرجة الكلية:</strong> ${toAr(totalQ)} درجات (${toAr(totalQ * 10)} نقطة)</p>
+              <p><strong>الوقت المحدد:</strong> ${toAr(mins)} دقائق (${toAr(CONTENT_SETTINGS.quizTimeSeconds)} ثانية)</p>
+            </div>
+            <button type="button" class="btn btn-primary" style="padding:0.85rem 1.8rem; font-size:1.08rem;" onclick="startQuizNow()">
+              🚀 ابدأ الاختبار
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = CONTENT_SETTINGS.quizQuestions[quizIndex];
+      const pctBar = Math.round(((quizIndex + 1) / totalQ) * 100);
+      const ans = quizAnswers[q.id];
+
+      let inputHtml = "";
+      if (q.type === "mc" || q.type === "tf") {
+        inputHtml = q.options
+          .map(
+            (opt, oIdx) => `
+            <button type="button" class="option-btn ${ans === oIdx ? "selected" : ""}" onclick="setQuizAnswer('${q.id}', ${oIdx})">
+              ${opt}
+            </button>
+          `
+          )
+          .join("");
+      } else if (q.type === "multi") {
+        const selectedArr = Array.isArray(ans) ? ans : [];
+        inputHtml = q.options
+          .map((opt, oIdx) => {
+            const isSel = selectedArr.includes(oIdx);
+            return `
+              <button type="button" class="option-btn ${isSel ? "selected" : ""}" onclick="toggleQuizMulti('${q.id}', ${oIdx})">
+                ${isSel ? "☑ " : "☐ "}${opt}
+              </button>
+            `;
+          })
+          .join("");
+      } else if (q.type === "order") {
+        const currentOrder = Array.isArray(ans) ? ans : [];
+        inputHtml = `
+          <div style="margin-bottom:0.65rem;">
+            ${q.steps
+              .map((st, sIdx) => {
+                const used = currentOrder.includes(sIdx);
+                return `
+                  <button type="button" class="option-btn ${used ? "selected" : ""}" ${used ? "disabled" : ""} onclick="addQuizOrderStep('${q.id}', ${sIdx})">
+                    ${st}
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.75rem;">
+            <div style="font-weight:800; margin-bottom:0.35rem;">الترتيب المختار:</div>
+            ${currentOrder.map((sIdx, i) => `<div>${toAr(i + 1)}. ${q.steps[sIdx]}</div>`).join("") || "<span style='color:var(--text-muted);'>اختر الخطوات بالترتيب</span>"}
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.5rem;" onclick="clearQuizOrder('${q.id}')">إعادة ضبط الترتيب</button>
+          </div>
+        `;
+      } else if (q.type === "match") {
+        const currentMap = typeof ans === "object" && ans !== null ? ans : {};
+        inputHtml = q.promptPairs.left
+          .map((leftText, lIdx) => {
+            const chosenRight = currentMap[lIdx] !== undefined ? String(currentMap[lIdx]) : "";
+            return `
+              <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.75rem; margin-bottom:0.65rem;">
+                <div style="font-weight:800; margin-bottom:0.4rem;">${leftText}</div>
+                <select class="form-select" onchange="setQuizMatch('${q.id}', ${lIdx}, this.value)">
+                  <option value="">— اختر الإجابة المطابقة —</option>
+                  ${q.promptPairs.right
+                    .map(
+                      (rText, rIdx) =>
+                        `<option value="${rIdx}" ${chosenRight === String(rIdx) ? "selected" : ""}>${rText}</option>`
+                    )
+                    .join("")}
+                </select>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      container.innerHTML = `
+        <div class="unit-anim">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+            <span class="lesson-badge">السؤال ${toAr(quizIndex + 1)} من ${toAr(totalQ)}</span>
+            <span class="meta-pill" id="quizTimerDisplay">⏱ الوقت المتبقي: ${toAr(quizTimeLeft)} ثانية</span>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pctBar}%;"></div>
+          </div>
+
+          <h3 style="font-size:1.2rem; font-weight:900; margin:1rem 0 0.75rem;">${q.question}</h3>
+          ${inputHtml}
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-top:1.35rem;">
+            <button type="button" class="btn btn-secondary" ${quizIndex === 0 ? "disabled" : ""} onclick="prevQuizQuestion()">➡️ السابق</button>
+            <div style="display:flex; gap:0.5rem;">
+              ${
+                quizIndex < totalQ - 1
+                  ? `<button type="button" class="btn btn-primary" onclick="nextQuizQuestion()">التالي ⬅️</button>`
+                  : ""
+              }
+              <button type="button" class="btn btn-success" onclick="finishQuizNow()">✅ إنهاء الاختبار</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuizNow() {
+      quizActive = true;
+      quizIndex = 0;
+      quizAnswers = {};
+      quizTimeLeft = CONTENT_SETTINGS.quizTimeSeconds;
+      clearInterval(quizTimerId);
+      renderQuizEntryOrQuestion();
+
+      quizTimerId = setInterval(() => {
+        quizTimeLeft -= 1;
+        const timerEl = document.getElementById("quizTimerDisplay");
+        if (timerEl) {
+          timerEl.textContent = `⏱ الوقت المتبقي: ${toAr(Math.max(0, quizTimeLeft))} ثانية`;
+        }
+        if (quizTimeLeft <= 0) {
+          clearInterval(quizTimerId);
+          finishQuizNow(true);
+        }
+      }, 1000);
+    }
+
+    function setQuizAnswer(qId, val) {
+      quizAnswers[qId] = val;
+      renderQuizEntryOrQuestion();
+    }
+
+    function toggleQuizMulti(qId, optIdx) {
+      const arr = Array.isArray(quizAnswers[qId]) ? [...quizAnswers[qId]] : [];
+      const pos = arr.indexOf(optIdx);
+      if (pos >= 0) arr.splice(pos, 1);
+      else arr.push(optIdx);
+      quizAnswers[qId] = arr;
+      renderQuizEntryOrQuestion();
+    }
+
+    function addQuizOrderStep(qId, stepIdx) {
+      const arr = Array.isArray(quizAnswers[qId]) ? [...quizAnswers[qId]] : [];
+      if (!arr.includes(stepIdx)) arr.push(stepIdx);
+      quizAnswers[qId] = arr;
+      renderQuizEntryOrQuestion();
+    }
+
+    function clearQuizOrder(qId) {
+      quizAnswers[qId] = [];
+      renderQuizEntryOrQuestion();
+    }
+
+    function setQuizMatch(qId, leftIdx, rightVal) {
+      const obj = typeof quizAnswers[qId] === "object" && quizAnswers[qId] !== null ? { ...quizAnswers[qId] } : {};
+      if (rightVal === "") delete obj[leftIdx];
+      else obj[leftIdx] = Number(rightVal);
+      quizAnswers[qId] = obj;
+    }
+
+    function prevQuizQuestion() {
+      if (quizIndex > 0) {
+        quizIndex -= 1;
+        renderQuizEntryOrQuestion();
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (quizIndex < CONTENT_SETTINGS.quizQuestions.length - 1) {
+        quizIndex += 1;
+        renderQuizEntryOrQuestion();
+      }
+    }
+
+    function formatStudentQuizAnswer(q, ans) {
+      if (ans === undefined || ans === null) return "لم يُجب الطالب";
+      if (q.type === "mc" || q.type === "tf") {
+        return q.options[ans] ?? "لم يُجب الطالب";
+      }
+      if (q.type === "multi") {
+        if (!Array.isArray(ans) || ans.length === 0) return "لم يُجب الطالب";
+        return ans.map((i) => q.options[i]).join(" ، ");
+      }
+      if (q.type === "order") {
+        if (!Array.isArray(ans) || ans.length === 0) return "لم يُجب الطالب";
+        return ans.map((i, idx) => `${toAr(idx + 1)}. ${q.steps[i]}`).join(" — ");
+      }
+      if (q.type === "match") {
+        return q.promptPairs.left
+          .map((l, i) => `${l} ← ${ans[i] !== undefined ? q.promptPairs.right[ans[i]] : "غير محدد"}`)
+          .join(" | ");
+      }
+      return String(ans);
+    }
+
+    function formatCorrectQuizAnswer(q) {
+      if (q.type === "mc" || q.type === "tf") {
+        return q.options[q.correct];
+      }
+      if (q.type === "multi") {
+        return q.correct.map((i) => q.options[i]).join(" ، ");
+      }
+      if (q.type === "order") {
+        return q.correctOrder.map((i, idx) => `${toAr(idx + 1)}. ${q.steps[i]}`).join(" — ");
+      }
+      if (q.type === "match") {
+        return q.promptPairs.left
+          .map((l, i) => `${l} ← ${q.promptPairs.right[q.promptPairs.correctMap[i]]}`)
+          .join(" | ");
+      }
+      return "";
+    }
+
+    function evaluateSingleQuizQuestion(q, ans) {
+      if (q.type === "mc" || q.type === "tf") {
+        return ans === q.correct;
+      }
+      if (q.type === "multi") {
+        if (!Array.isArray(ans)) return false;
+        const aSorted = [...ans].sort((x, y) => x - y);
+        const cSorted = [...q.correct].sort((x, y) => x - y);
+        return aSorted.length === cSorted.length && aSorted.every((v, i) => v === cSorted[i]);
+      }
+      if (q.type === "order") {
+        if (!Array.isArray(ans) || ans.length !== q.correctOrder.length) return false;
+        return q.correctOrder.every((v, i) => ans[i] === v);
+      }
+      if (q.type === "match") {
+        if (typeof ans !== "object" || ans === null) return false;
+        return Object.keys(q.promptPairs.correctMap).every(
+          (k) => Number(ans[k]) === q.promptPairs.correctMap[k]
+        );
+      }
+      return false;
+    }
+
+    function finishQuizNow(timedOut = false) {
+      clearInterval(quizTimerId);
+      quizActive = false;
+
+      const questions = CONTENT_SETTINGS.quizQuestions;
+      let correctCount = 0;
+      const details = [];
+
+      questions.forEach((q) => {
+        const userAns = quizAnswers[q.id];
+        const isCorrect = evaluateSingleQuizQuestion(q, userAns);
+        if (isCorrect) correctCount += 1;
+        details.push({
+          questionId: q.id,
+          conceptId: q.conceptId,
+          conceptLabel: q.conceptLabel,
+          question: q.question,
+          userAnswerText: formatStudentQuizAnswer(q, userAns),
+          correctAnswerText: formatCorrectQuizAnswer(q),
+          explanation: q.explanation,
+          isCorrect
+        });
+      });
+
+      const total = questions.length;
+      const wrongCount = total - correctCount;
+      const percentage = Math.round((correctCount / total) * 100);
+
+      let level = "يحتاج إلى مراجعة 📚";
+      if (percentage >= 90) level = "ممتاز 🏆";
+      else if (percentage >= 80) level = "جيد جدًا ⭐";
+      else if (percentage >= 70) level = "جيد 👍";
+
+      state.quizAttempts += 1;
+      // نقاط إتمام الاختبار + نقاط الإجابات الصحيحة
+      state.points += 10 + correctCount;
+      if (correctCount > 0) {
+        state.streak += correctCount;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      }
+
+      state.lastQuizResult = {
+        score: correctCount,
+        total,
+        correctCount,
+        wrongCount,
+        percentage,
+        level,
+        timedOut,
+        details
+      };
+
+      evaluateBadges();
+      saveState();
+      refreshDashboardUI();
+      renderResultSection();
+      renderFeedbackSection();
+
+      if (percentage >= 90) {
+        launchConfetti();
+        playTone("badge");
+      } else {
+        playTone("correct");
+      }
+
+      switchTab("result");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // قسم النتيجة النهائية مع الأنيميشن والدائرة
+    // ═══════════════════════════════════════════════════════════════════════════
+    function renderResultSection() {
+      const container = document.getElementById("resultContainer");
+      const res = state.lastQuizResult;
+      const name = state.student.name || "بطلنا";
+
+      if (!res) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:1.5rem;">
+            <h2 style="font-size:1.35rem; font-weight:900; margin-bottom:0.5rem;">📊 نتيجتك يا ${name}</h2>
+            <p style="color:var(--text-muted); margin-bottom:1rem;">لم تؤدِّ الاختبار بعد. ابدأ الاختبار الآن لعرض درجتك ومستواك وتحليلك.</p>
+            <button type="button" class="btn btn-primary" onclick="switchTab('quiz')">📝 الانتقال إلى الاختبار</button>
+          </div>
+        `;
+        return;
+      }
+
+      const radius = 68;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference - (res.percentage / 100) * circumference;
+
+      container.innerHTML = `
+        <div class="unit-anim" style="text-align:center;">
+          <span class="lesson-badge">${res.timedOut ? "⏱ انتهى الوقت وتم التسليم تلقائيًا" : "🎉 تم احتساب النتيجة"}</span>
+          <h2 style="font-size:1.55rem; font-weight:900; margin-bottom:1rem;">نتيجتك يا ${name}</h2>
+
+          <div class="ring-wrap">
+            <svg width="170" height="170" viewBox="0 0 170 170">
+              <circle cx="85" cy="85" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="14" />
+              <circle id="resultRingCircle" cx="85" cy="85" r="${radius}" fill="none" stroke="#0284c7"
+                      stroke-width="14" stroke-linecap="round"
+                      stroke-dasharray="${circumference.toFixed(1)}"
+                      stroke-dashoffset="${circumference.toFixed(1)}"
+                      transform="rotate(-90 85 85)"
+                      style="transition: stroke-dashoffset 0.9s ease;" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct" id="animatedPctCounter">٠٪</div>
+              <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${toAr(res.score)} / ${toAr(res.total)}</div>
+            </div>
+          </div>
+
+          <div class="meta-pill" style="display:inline-block; font-size:1rem; margin-bottom:1rem;">
+            المستوى: <strong>${res.level}</strong> • الصحيحة: <strong>${toAr(res.correctCount)}</strong> • الخاطئة: <strong>${toAr(res.wrongCount)}</strong> • إجمالي النقاط: <strong>${toAr(state.points)}</strong>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.65rem; margin-top:0.75rem;">
+            <button type="button" class="btn btn-primary" onclick="switchTab('quiz'); startQuizNow();">🔁 إعادة الاختبار</button>
+            <button type="button" class="btn btn-secondary" onclick="switchTab('learn')">📚 مراجعة الدرس</button>
+            <button type="button" class="btn btn-secondary" onclick="switchTab('activities')">🎮 نشاط جديد</button>
+            <button type="button" class="btn btn-success" onclick="openReportModal()">🖨️ طباعة النتيجة</button>
+          </div>
+        </div>
+      `;
+
+      // تحريك الدائرة والعدّاد
+      requestAnimationFrame(() => {
+        const circle = document.getElementById("resultRingCircle");
+        if (circle) circle.style.strokeDashoffset = String(offset.toFixed(1));
+      });
+
+      let cur = 0;
+      const target = res.percentage;
+      const counterEl = document.getElementById("animatedPctCounter");
+      if (counterEl && target > 0) {
+        const stepMs = 20;
+        const totalSteps = 30;
+        const inc = target / totalSteps;
+        let step = 0;
+        const timer = setInterval(() => {
+          step++;
+          cur = step >= totalSteps ? target : Math.round(inc * step);
+          counterEl.textContent = `${toAr(cur)}٪`;
+          if (step >= totalSteps) clearInterval(timer);
+        }, stepMs);
+      } else if (counterEl) {
+        counterEl.textContent = `${toAr(0)}٪`;
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // قسم التغذية الراجعة المبنية من إجابات الطالب الفعلية
+    // ═══════════════════════════════════════════════════════════════════════════
+    function jumpToConceptUnit(conceptId) {
+      const idx = CONTENT_SETTINGS.units.findIndex((u) => u.id === conceptId);
+      if (idx >= 0) {
+        currentUnitIndex = idx;
+        switchTab("learn");
+      }
+    }
+
+    function renderFeedbackSection() {
+      const container = document.getElementById("feedbackContainer");
+      const name = state.student.name || "بطلنا";
+      const res = state.lastQuizResult;
+
+      if (!res) {
+        container.innerHTML = `
+          <h2 style="font-size:1.35rem; font-weight:900; margin-bottom:0.5rem;">💡 التغذية الراجعة الشخصية يا ${name}</h2>
+          <p style="color:var(--text-muted); margin-bottom:1rem;">
+            أكمل الاختبار أولًا لنبني لك تقريرًا دقيقًا بنقاط قوتك والمفاهيم التي تحتاج إلى مراجعة مع رابط مباشر لوحدة الشرح المناسبة.
+          </p>
+          <button type="button" class="btn btn-primary" onclick="switchTab('quiz')">📝 ابدأ الاختبار الآن</button>
+        `;
+        return;
+      }
+
+      const strengths = res.details.filter((d) => d.isCorrect);
+      const needsReview = res.details.filter((d) => !d.isCorrect);
+
+      const recommendationText =
+        needsReview.length === 0
+          ? `أداء رائع يا ${name}! أتقنت جميع أسئلة الاختبار؛ ننصحك بالاستمرار في تطبيق قواعد الخصوصية والأمان في كل استخدام لأدوات الذكاء الاصطناعي.`
+          : `ينصحك النظام يا ${name} بمراجعة الوحدات المرتبطة بالأسئلة الخاطئة (${toAr(needsReview.length)} سؤال)، ثم إعادة المحاولة لترسيخ المفاهيم.`;
+
+      container.innerHTML = `
+        <div class="unit-anim">
+          <h2 style="font-size:1.4rem; font-weight:900; margin-bottom:0.4rem;">💡 التغذية الراجعة يا ${name}</h2>
+          <p style="color:var(--text-muted); margin-bottom:1rem;">${recommendationText}</p>
+
+          <div style="background:var(--success-bg); border:1.5px solid var(--success-border); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1.25rem;">
+            <h3 style="font-size:1.1rem; font-weight:900; color:#065f46; margin-bottom:0.45rem;">
+              ✅ نقاط القوة (المفاهيم التي أتقنتها: ${toAr(strengths.length)})
+            </h3>
+            ${
+              strengths.length === 0
+                ? `<p style="font-size:0.92rem;">لم تُسجّل إجابات صحيحة بعد؛ راجع الوحدات ثم أعد الاختبار.</p>`
+                : `<ul style="padding-right:1.25rem;">
+                    ${strengths
+                      .map(
+                        (s) => `<li style="margin-bottom:0.35rem; font-weight:700;">${s.conceptLabel} — ${s.question}</li>`
+                      )
+                      .join("")}
+                  </ul>`
+            }
+          </div>
+
+          <h3 style="font-size:1.12rem; font-weight:900; margin-bottom:0.65rem;">
+            📌 يَحتاج إلى مراجعة (${toAr(needsReview.length)})
+          </h3>
+          ${
+            needsReview.length === 0
+              ? `<div class="feedback-box show ok">🎉 لا توجد أسئلة خاطئة في آخر محاولة يا ${name}!</div>`
+              : needsReview
+                  .map(
+                    (item) => `
+                    <div class="review-item-card">
+                      <div style="font-weight:900; margin-bottom:0.35rem;">❓ السؤال: ${item.question}</div>
+                      <div style="color:var(--danger); font-weight:700; margin-bottom:0.25rem;">إجابتك: ${item.userAnswerText}</div>
+                      <div style="color:var(--success); font-weight:700; margin-bottom:0.35rem;">الإجابة الصحيحة: ${item.correctAnswerText}</div>
+                      <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:0.65rem;">شرح مختصر: ${item.explanation}</p>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="jumpToConceptUnit('${item.conceptId}')">
+                        📚 مراجعة المفهوم (${item.conceptLabel})
+                      </button>
+                    </div>
+                  `
+                  )
+                  .join("")
+          }
+        </div>
+      `;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // نافذة تقرير الطالب القابل للطباعة
+    // ═══════════════════════════════════════════════════════════════════════════
+    function openReportModal() {
+      const res = state.lastQuizResult;
+      const strengths = res ? res.details.filter((d) => d.isCorrect) : [];
+      const weaknesses = res ? res.details.filter((d) => !d.isCorrect) : [];
+      const badgeTitles = CONTENT_SETTINGS.badges
+        .filter((b) => state.badges.includes(b.id))
+        .map((b) => `${b.icon} ${b.title}`);
+
+      const body = document.getElementById("reportPrintableBody");
+      body.innerHTML = `
+        <div style="border-bottom:2px solid var(--border); padding-bottom:0.75rem; margin-bottom:1rem;">
+          <div style="font-weight:900; font-size:1.15rem;">${CONTENT_SETTINGS.schoolName}</div>
+          <div style="color:var(--text-muted); font-weight:700;">${CONTENT_SETTINGS.subject} • درس: ${CONTENT_SETTINGS.lessonTitle} • المعلم: ${CONTENT_SETTINGS.teacherName}</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.65rem; margin-bottom:1rem;">
+          <div class="stat-card"><strong>الطالب:</strong> ${state.student.name}</div>
+          <div class="stat-card"><strong>الصف:</strong> ${state.student.grade}</div>
+          <div class="stat-card"><strong>الفصل:</strong> ${state.student.className}</div>
+          <div class="stat-card"><strong>التاريخ:</strong> ${state.student.date}</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.65rem; margin-bottom:1rem;">
+          <div class="stat-card"><strong>نسبة الإنجاز:</strong> ${toAr(calculateProgressPercentage())}٪</div>
+          <div class="stat-card"><strong>الدرجة والنسبة:</strong> ${res ? `${toAr(res.score)}/${toAr(res.total)} (${toAr(res.percentage)}٪)` : "لم يُختبر بعد"}</div>
+          <div class="stat-card"><strong>النقاط:</strong> ${toAr(state.points)}</div>
+          <div class="stat-card"><strong>المستوى:</strong> ${res ? res.level : "—"}</div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <strong>الإنجازات:</strong> ${badgeTitles.length ? badgeTitles.join(" • ") : "لا توجد شارات مفتوحة بعد"}
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <strong>نقاط القوة:</strong>
+          ${strengths.length ? `<ul style="padding-right:1.25rem; margin-top:0.3rem;">${strengths.map((s) => `<li>${s.conceptLabel}</li>`).join("")}</ul>` : " <span>لا توجد بيانات بعد</span>"}
+        </div>
+
+        <div>
+          <strong>ما يحتاج مراجعة:</strong>
+          ${weaknesses.length ? `<ul style="padding-right:1.25rem; margin-top:0.3rem;">${weaknesses.map((w) => `<li>${w.conceptLabel}: ${w.question}</li>`).join("")}</ul>` : " <span>لا توجد نقاط تحتاج مراجعة حاليًا</span>"}
+        </div>
+      `;
+
+      document.getElementById("reportModal").classList.add("open");
+    }
+
+    function closeReportModal() {
+      document.getElementById("reportModal").classList.remove("open");
+    }
+
+// ═══════════ الرسوم التوضيحية (SVG مدمجة تعمل دون إنترنت) ═══════════
+const ILLO = {
+  u1: { c: ["#0284c7", "#4f46e5"], m: "🤖", chips: ["💬", "📞", "🏠"], u: "اسمي وعنواني ورقم هاتفي…", b: "شكرًا! تم حفظ المحادثة 📥", cap: "المحادثة ليست غرفة مغلقة: ما تكتبه قد يُخزَّن" },
+  u2: { c: ["#7c3aed", "#db2777"], m: "🎭", chips: ["🎣", "📧", "🪪"], u: "رمز التحقق من المدرسة؟", b: "⚠️ رسالة احتيال تنتحل جهة موثوقة", cap: "الاحتيال وسرقة الهوية يبدآن بمعلومة مكشوفة" },
+  u3: { c: ["#dc2626", "#f59e0b"], m: "😳", chips: ["📷", "🔓", "😠"], u: "هذه صورتي الخاصة…", b: "🚨 قد تنتشر وتسبب الإحراج", cap: "انتهاك الخصوصية والابتزاز والتنمر" },
+  u4: { c: ["#059669", "#0891b2"], m: "🛡️", chips: ["🔑", "🖼️", "⚙️"], u: "اشرح لي الدرس باختصار", b: "✅ سؤال عام بلا بيانات شخصية", cap: "اسأل بصيغة عامة وراجع إعدادات الخصوصية" },
+  u5: { c: ["#d97706", "#4f46e5"], m: "👨‍👦", chips: ["🔍", "✅", "❗"], u: "وصلتني رسالة غريبة…", b: "أخبر ولي أمرك أو معلمك 🤝", cap: "استشر شخصًا موثوقًا وتحقّق قبل أن تصدّق" },
+  u6: { c: ["#e11d48", "#f59e0b"], m: "🚑", chips: ["⏹️", "🗑️", "🔐"], u: "أرسلت كلمة المرور بالخطأ!", b: "توقّف ← احذف ← غيّر ← أبلِغ", cap: "تصرّف بسرعة وهدوء إذا شاركت معلومة خاصة" }
+};
+let _gid = 0;
+function illoSVG(d, cap) {
+  const g = "ig" + (++_gid), [c1, c2] = d.c;
+  return `<div class="illo"><svg viewBox="0 0 640 250" role="img" aria-label="${cap}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  <rect width="640" height="250" fill="url(#${g})"/><circle cx="60" cy="220" r="90" fill="#fff" opacity=".1"/><circle cx="600" cy="30" r="80" fill="#fff" opacity=".12"/>
+  <g class="pulse"><circle cx="150" cy="125" r="78" fill="#fff" opacity=".95"/><circle cx="150" cy="125" r="78" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 9" opacity=".6"/><text x="150" y="152" font-size="84" text-anchor="middle">${d.m}</text></g>
+  <rect x="285" y="26" width="190" height="198" rx="26" fill="#0f172a"/><rect x="293" y="38" width="174" height="174" rx="18" fill="#f8fafc"/><rect x="350" y="29" width="60" height="6" rx="3" fill="#475569"/>
+  <rect x="303" y="52" width="150" height="58" rx="12" fill="#0284c7"/><foreignObject x="309" y="55" width="138" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#fff;font:700 12px/1.5 Tahoma,Arial;direction:rtl">${d.u}</div></foreignObject>
+  <rect x="307" y="124" width="150" height="70" rx="12" fill="#e2e8f0"/><foreignObject x="313" y="128" width="138" height="64"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#0f172a;font:700 12px/1.5 Tahoma,Arial;direction:rtl">${d.b}</div></foreignObject>
+  ${d.chips.map((e, i) => `<g class="fl${i + 1}"><circle cx="${540 + (i === 1 ? 40 : 0)}" cy="${55 + i * 68}" r="30" fill="#fff" opacity=".96"/><text x="${540 + (i === 1 ? 40 : 0)}" y="${67 + i * 68}" font-size="32" text-anchor="middle">${e}</text></g>`).join("")}</svg><div class="illo-cap">🖼️ ${cap || d.cap}</div></div>`;
+}
+const _renderUnit = renderUnit;
+renderUnit = function (i) {
+  _renderUnit(i);
+  const u = CONTENT_SETTINGS.units[currentUnitIndex], d = ILLO[u.id], h = document.querySelector("#learnUnitCard h2");
+  if (d && h) h.insertAdjacentHTML("afterend", illoSVG(d, d.cap));
+};
+(function () { // رسم توضيحي في لوحة التحكم
+  const c = document.querySelector("#tab-dashboard .card");
+  if (c) c.insertAdjacentHTML("beforeend", illoSVG(ILLO.u4, "رحلتك: تعلّم ← راجع ← تدرّب ← اختبر"));
+})();
+
+// ═══════════ أنشطة تفاعلية إضافية ═══════════
+CONTENT_SETTINGS.activities.push(
+  { id: "act6", type: "spot", title: "النشاط ٦: اكتشف المعلومة الخطرة 🔎",
+    prompt: "هذه رسالة كتبها طالب لأداة ذكاء اصطناعي. اضغط على كل جزء تراه خطرًا مشاركته ثم اضغط «تحقّق».",
+    segs: [["مرحبًا، اسمي ", 0], ["خالد الأحمد", 1], [" وأسكن في ", 0], ["شارع ١٢ مبنى ٤", 1], [" ورقم هاتفي ", 0], ["٣٣٣٣٣٣٣٣", 1], [" وكلمة مرور حسابي ", 0], ["Khaled@2011", 1], [". ساعدني في كتابة ملخص عن ", 0], ["الكواكب", 0], [" للمدرسة.", 0]],
+    hint: "تلميح: الاسم الكامل والعنوان والهاتف وكلمة المرور خطرة، أما موضوع الدرس فآمن." },
+  { id: "act7", type: "pwd", title: "النشاط ٧: ابنِ كلمة مرور قوية 🔐",
+    prompt: "جرّب تركيب كلمة مرور تحقق جميع الشروط. (تنبيه: لا تكتب كلمة مرورك الحقيقية أبدًا!)",
+    hint: "تلميح: اجمع جملة طويلة، مثل: «أحب-القهوة؟Cafe@٢٠٢٥» مع حروف كبيرة وصغيرة وأرقام ورموز، بلا كلمات شائعة مثل 123456." },
+  { id: "act8", type: "choice", title: "النشاط ٨: ماذا تفعل؟ 🤔",
+    prompt: "أثناء الدردشة مع أداة ذكاء اصطناعي ظهرت رسالة تطلب «رمز التحقق الذي وصل إلى هاتفك» لتكمل. ما التصرف الصحيح؟",
+    options: ["أرسل الرمز بسرعة حتى لا تتوقف الأداة", "لا أرسل الرمز، وأتوقف، وأخبر ولي أمري أو معلمي", "أرسل نصف الرمز فقط"],
+    correctIndex: 1, hint: "تلميح: رموز التحقق لا تُشارك مع أي أداة، والموقف المريب يُعرض على شخص موثوق." }
+);
+const _renderActivity = renderActivity;
+const spotSel = new Set();
+renderActivity = function (idx) {
+  const act = CONTENT_SETTINGS.activities[idx];
+  if (act.type !== "spot" && act.type !== "pwd") return _renderActivity(idx);
+  spotSel.clear();
+  let body = "";
+  if (act.type === "spot") {
+    body = `<div class="spotbox" id="spotBox">${act.segs.map((s, k) => `<span class="spot" tabindex="0" role="button" aria-pressed="false" data-k="${k}" data-r="${s[1]}">${s[0]}</span>`).join("")}</div>
+    <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn btn-primary btn-sm" id="spotChk">✔ تحقّق</button></div>`;
+  } else {
+    body = `<input class="pw-in" id="pwIn" type="text" autocomplete="off" placeholder="اكتب كلمة مرور تجريبية" aria-label="كلمة مرور تجريبية"><div class="pw-meter"><i id="pwBar"></i></div><ul class="pw-list" id="pwList"></ul>
+    <button type="button" class="btn btn-primary btn-sm" id="pwChk">✔ تحقّق</button>`;
+  }
+  document.getElementById("activityStage").innerHTML = `<div class="unit-anim"><h3 style="font-size:1.18rem;font-weight:900;margin-bottom:.4rem">${act.title}</h3><p style="font-weight:700;margin-bottom:.9rem">${act.prompt}</p>${body}
+  <div style="margin-top:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem"><button type="button" class="btn btn-secondary btn-sm" onclick="toggleHintBox()">💡 تلميح</button>
+  ${idx < CONTENT_SETTINGS.activities.length - 1 ? `<button type="button" class="btn btn-primary btn-sm" onclick="selectActivity(${idx + 1})">النشاط التالي ⬅️</button>` : `<button type="button" class="btn btn-success btn-sm" onclick="switchTab('quiz')">الانتقال إلى الاختبار 📝</button>`}</div>
+  <div class="hint-box" id="actHintBox">${act.hint}</div><div class="feedback-box" id="actFeedback" role="status"></div></div>`;
+  if (act.type === "spot") {
+    const toggle = el => { if (el.classList.contains("ok")) return; el.classList.toggle("sel"); el.setAttribute("aria-pressed", el.classList.contains("sel")); };
+    document.querySelectorAll(".spot").forEach(el => { el.onclick = () => toggle(el); el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(el); } }; });
+    document.getElementById("spotChk").onclick = () => {
+      const all = [...document.querySelectorAll(".spot")]; let good = true;
+      all.forEach(el => { const risky = el.dataset.r === "1", sel = el.classList.contains("sel"); if (risky && sel) { el.classList.remove("sel"); el.classList.add("ok"); } else if (risky && !sel) { el.classList.add("miss"); good = false; } else if (!risky && sel) good = false; });
+      showActivityFeedback(good, good ? "وجدت كل المعلومات الخطرة!" : "🚩 تأكد: الأجزاء المظللة بالأصفر فاتتك، وغير الخطرة لا تُحدَّد.");
+      if (!good) setTimeout(() => all.forEach(el => el.classList.remove("miss")), 2500);
+    };
+  } else {
+    const rules = [["١٢ حرفًا فأكثر", v => v.length >= 12], ["حرف كبير (A-Z)", v => /[A-Z]/.test(v)], ["حرف صغير (a-z)", v => /[a-z]/.test(v)], ["رقم", v => /[0-9٠-٩]/.test(v)], ["رمز خاص (@ # ! -)", v => /[^\w\s\u0600-\u06FF]|_/.test(v)], ["بلا كلمات شائعة", v => v.length > 0 && !/123456|password|qwerty|0000|1111|كلمة|مرور/i.test(v)]];
+    const upd = () => { const v = document.getElementById("pwIn").value; let n = 0;
+      document.getElementById("pwList").innerHTML = rules.map(r => { const y = r[1](v); if (y) n++; return `<li class="${y ? "y" : ""}">${y ? "✅" : "⬜"} ${r[0]}</li>`; }).join("");
+      const b = document.getElementById("pwBar"); b.style.width = n / rules.length * 100 + "%"; b.style.background = n < 3 ? "#dc2626" : n < 6 ? "#f59e0b" : "#059669"; return n; };
+    upd(); document.getElementById("pwIn").oninput = upd;
+    document.getElementById("pwChk").onclick = () => { const ok = upd() === rules.length; showActivityFeedback(ok, ok ? "كلمة مرور قوية! تذكّر: لا تشاركها مع أحد." : "أكمل جميع الشروط في القائمة."); };
+  }
+};
+document.querySelectorAll("*").forEach(el => { if (el.children.length === 0 && el.textContent) { el.textContent = el.textContent.replace("٥ أنشطة", "٩ أنشطة").replace("الأنشطة الخمسة", "الأنشطة التسعة"); } });
+
+
+// ═══════════ رسوم بطاقات المراجعة ═══════════
+const FC_ART=[["🔐",["#0284c7","#4f46e5"],["🤖","🛡️","📱"]],["📋",["#7c3aed","#0891b2"],["👤","🏠","📞"]],["❓",["#d97706","#dc2626"],["💾","🤖","🔍"]],["🎭",["#7c3aed","#db2777"],["🪪","👤","⚠️"]],["🎣",["#0891b2","#4f46e5"],["📧","🚨","🔗"]],["👣",["#059669","#0284c7"],["🗑️","💾","⏳"]],["🛡️",["#059669","#0891b2"],["🔑","🖼️","🚫"]],["⚙️",["#4f46e5","#0ea5e9"],["🔒","💬","📜"]],["🆘",["#e11d48","#f59e0b"],["👨‍👦","🧑‍🏫","📣"]],["🚑",["#0284c7","#10b981"],["⏹️","🔐","✅"]]];
+function fcArt(i,back){
+  const a=FC_ART[i%FC_ART.length],g="fg"+(++_gid)+(back?"b":"f"),[c1,c2]=a[1];
+  return `<svg viewBox="0 0 420 120" role="img" aria-label="رسم توضيحي للبطاقة"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${back?"#059669":c1}"/><stop offset="1" stop-color="${back?"#0ea5e9":c2}"/></linearGradient></defs>
+  <rect width="420" height="120" fill="url(#${g})"/><circle cx="30" cy="110" r="55" fill="#fff" opacity=".12"/><circle cx="395" cy="15" r="45" fill="#fff" opacity=".14"/>
+  <g class="pulse"><circle cx="210" cy="60" r="42" fill="#fff" opacity=".95"/><text x="210" y="78" font-size="46" text-anchor="middle">${back?"✅":a[0]}</text></g>
+  ${a[2].map((e,k)=>`<g class="fl${k+1}"><circle cx="${[80,340,375][k]}" cy="${[40,80,36][k]}" r="20" fill="#fff" opacity=".95"/><text x="${[80,340,375][k]}" y="${[40,80,36][k]+8}" font-size="22" text-anchor="middle">${e}</text></g>`).join("")}</svg>`;
+}
+const _renderFlashcard=renderFlashcard;
+renderFlashcard=function(){_renderFlashcard();document.getElementById("fcArtFront").innerHTML=fcArt(currentFcIndex,false);document.getElementById("fcArtBack").innerHTML=fcArt(currentFcIndex,true);};
+
+
+// ═══════════ النشاط ٩: أعد كتابة الرسالة بصيغة آمنة ═══════════
+CONTENT_SETTINGS.activities.push({ id: "act9", type: "rewrite", title: "النشاط ٩: أعد كتابة الرسالة بصيغة آمنة ✍️",
+  prompt: "طالب أراد من أداة ذكاء اصطناعي شرح درس الكواكب، لكنه كتب رسالة مليئة بالبيانات الخاصة. اختر لكل جزء الصيغة الآمنة، وسترى الرسالة الجديدة تتكوّن أمامك.",
+  start: "رسالته الأصلية: «أنا خالد الأحمد، وأسكن في شارع ١٢، أرسل لي الشرح على رقمي ٣٣٣٣٣٣٣٣، واشرح لي درس الكواكب.»",
+  slots: [
+    { label: "التعريف بنفسي", opts: ["أنا خالد الأحمد", "أنا طالب في المرحلة الإعدادية", "أنا خالد من الصف الثاني ب"], ok: 1 },
+    { label: "مكان السكن", opts: ["وأسكن في شارع ١٢", "وأسكن قرب المدرسة", "(بدون ذكر مكان السكن)"], ok: 2 },
+    { label: "طريقة وصول الشرح", opts: ["أرسل لي الشرح على رقمي ٣٣٣٣٣٣٣٣", "اكتب لي الشرح هنا في المحادثة", "أرسله إلى بريدي الشخصي"], ok: 1 }
+  ],
+  tail: "ثم اشرح لي درس الكواكب بأسلوب مبسّط.",
+  hint: "تلميح: الصيغة الآمنة تطلب المعلومة العامة دون اسم كامل أو عنوان أو رقم هاتف أو بريد." });
+const _renderActivity2 = renderActivity;
+renderActivity = function (idx) {
+  const act = CONTENT_SETTINGS.activities[idx];
+  if (act.type !== "rewrite") return _renderActivity2(idx);
+  document.getElementById("activityStage").innerHTML = `<div class="unit-anim"><h3 style="font-size:1.18rem;font-weight:900;margin-bottom:.4rem">${act.title}</h3><p style="font-weight:700;margin-bottom:.7rem">${act.prompt}</p>
+  <div class="example-box" style="margin-bottom:.8rem"><p>${act.start}</p></div>
+  ${act.slots.map((sl, k) => `<label style="display:block;font-weight:800;margin-top:.5rem" for="rw${k}">${k + 1}) ${sl.label}</label><select id="rw${k}" class="pw-in" style="direction:rtl;text-align:right;font-size:1rem"><option value="">اختر الصيغة…</option>${sl.opts.map((o, j) => `<option value="${j}">${o}</option>`).join("")}</select>`).join("")}
+  <div class="spotbox" style="margin-top:.9rem;background:#f0f9ff"><b>✉️ رسالتك الجديدة:</b><div id="rwPrev" style="margin-top:.3rem;color:var(--text-muted)">اختر الصيغ لتظهر الرسالة…</div></div>
+  <div style="margin-top:.8rem"><button type="button" class="btn btn-primary btn-sm" id="rwChk">✔ تحقّق</button></div>
+  <div style="margin-top:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem"><button type="button" class="btn btn-secondary btn-sm" onclick="toggleHintBox()">💡 تلميح</button>
+  ${idx < CONTENT_SETTINGS.activities.length - 1 ? `<button type="button" class="btn btn-primary btn-sm" onclick="selectActivity(${idx + 1})">⬅️ النشاط التالي</button>` : `<button type="button" class="btn btn-success btn-sm" onclick="switchTab('quiz')">الانتقال إلى الاختبار 📝</button>`}</div>
+  <div class="hint-box" id="actHintBox">${act.hint}</div><div class="feedback-box" id="actFeedback" role="status"></div></div>`;
+  const val = k => document.getElementById("rw" + k).value;
+  const prev = () => { const parts = act.slots.map((sl, k) => val(k) === "" ? "…" : sl.opts[+val(k)]); document.getElementById("rwPrev").textContent = parts.join("، ") + "، " + act.tail; };
+  act.slots.forEach((_, k) => document.getElementById("rw" + k).onchange = prev);
+  document.getElementById("rwChk").onclick = () => {
+    let bad = 0, empty = 0;
+    act.slots.forEach((sl, k) => { const v = val(k), el = document.getElementById("rw" + k); if (v === "") { empty++; el.style.borderColor = "#d97706"; } else if (+v === sl.ok) el.style.borderColor = "#059669"; else { bad++; el.style.borderColor = "#dc2626"; } });
+    if (empty) { const f = document.getElementById("actFeedback"); f.className = "feedback-box show err"; f.textContent = "⚠️ اختر صيغة لكل جزء أولًا"; return; }
+    showActivityFeedback(bad === 0, bad === 0 ? "رسالتك الآن آمنة وتؤدي الغرض دون كشف بياناتك!" : `راجع الأجزاء المحاطة بالأحمر (${toAr(bad)}).`);
+  };
+};
+
+    // تهيئة أولية عند تحميل الصفحة
+    hydrateHeaderAndStart();
+    if (state.started && state.student.name.trim()) {
+      enterWorkspace();
+    }
+  </script>
+</body>
+</html>
