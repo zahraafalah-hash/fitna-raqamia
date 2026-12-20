@@ -175,7 +175,7 @@
     } else if (w.type === "image") {
       stage.innerHTML = `<img src="${w.file}" alt="${esc(s.name)}، عمل ${esc(w.student)}">`;
     } else if (w.url) {
-      stage.innerHTML = `<div class="cover">${w.thumb ? `<img src="${w.thumb}" alt="">` : ""}</div>`;
+      stage.innerHTML = `<div class="cover">${w.thumb ? `<img src="${w.thumb}" alt="">` : `<div class="ph" style="--c:${s.color}"><img src="${s.icon}" alt=""></div>`}</div>`;
     } else if (w.pages) {
       stage.innerHTML = `<div class="pages">${Array.from({ length: w.pages }, (_, i) => `<img src="media/pages/${w.id}/${i + 1}.jpg" alt="صفحة ${toAr(i + 1)}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}</div>`;
     }
@@ -188,6 +188,7 @@
     if (w.url) { open.hidden = false; open.href = w.url; open.firstChild.textContent = w.type === "book" ? "افتح الكتاب " : "افتح النشاط "; }
     else if (w.file && (w.type === "pdf" || w.type === "presentation")) { open.hidden = false; open.href = w.file; open.firstChild.textContent = "تحميل الملف "; }
     else open.hidden = true;
+    const note = $("#mNote"); note.hidden = !w.note; note.textContent = w.note || "";
     modal.classList.add("open");
     document.body.classList.add("modal-open");
     document.documentElement.style.overflow = "hidden";
