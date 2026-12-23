@@ -14,14 +14,8 @@ async function decryptFile(ref) {
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12)));
 }
 
-// روابط شهادات رسالة واحدة
-async function openMessage(ref) {
-  return JSON.parse(new TextDecoder().decode(await decryptFile(ref)));
-}
-
 // بيانات الشهادة وصورتها وملف PDF
-async function openCertificate(ref) {
-  const plain = await decryptFile(ref);
+function readCertificate(plain) {
   const n = new DataView(plain.buffer).getUint32(0);
   const meta = JSON.parse(new TextDecoder().decode(plain.slice(4, 4 + n)));
   return {
@@ -29,4 +23,12 @@ async function openCertificate(ref) {
     image: new Blob([plain.slice(4 + n, 4 + n + meta.jpg)], { type: 'image/jpeg' }),
     pdf: new Blob([plain.slice(4 + n + meta.jpg)], { type: 'application/pdf' }),
   };
+}
+
+// يفتح رابط شهادة واحدة أو رابط رسالة فيه قائمة شهادات، ويعيد الشهادات دائماً كقائمة
+async function openCertificates(ref) {
+  const plain = await decryptFile(ref);
+  if (plain[0] !== 0x5b) return [readCertificate(plain)]; // قائمة الرسالة تبدأ بـ [
+  const refs = JSON.parse(new TextDecoder().decode(plain));
+  return Promise.all(refs.map(async r => readCertificate(await decryptFile(r))));
 }

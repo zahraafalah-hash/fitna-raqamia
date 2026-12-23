@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="../assets/img/favicon-64.png">
-<link rel="stylesheet" href="shahada.css">
+<link rel="stylesheet" href="shahada.css?v=2">
 <title>إرسال شهادة | فِطنة رقمية</title>
 </head>
 <body>
@@ -20,37 +20,28 @@
 <button id="copy" class="btn alt" type="button">نسخ الرسالة</button>
 </div>
 </main>
-<script src="shahada.js"></script>
+<script src="shahada.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 async function prepare() {
   try {
     const [ref, to = ''] = location.hash.slice(1).split('&to=');
-    const list = await openMessage(ref);
-    const certs = await Promise.all(list.map(openCertificate));
-    const c = certs[0];
+    const certs = await openCertificates(ref);
     const won = certs.find(x => x.title.includes('فوز'));
-    const students = [...new Set(certs.map(x => x.name))];
-    const subject = students.length > 1
-      ? `شهادات مسابقة «فِطنة رقمية» - ${c.school}`
-      : `${c.title} في مسابقة «فِطنة رقمية» - ${c.name}`;
+    const many = certs.length > 1;
+    // الرسالة قصيرة عمداً: صفحة تسجيل دخول Microsoft ترفض الرابط إذا طال (AADSTS90015)
+    const subject = `${many ? 'شهادات' : 'شهادة'} مسابقة «فِطنة رقمية»`;
     const body = [
-      `إلى ${c.school} الموقّرة،`.replace(/(معهد .*) الموقّرة/, '$1 الموقّر'),
-      'السلام عليكم ورحمة الله وبركاته،',
-      '',
+      `إلى ${certs[0].school}`,
+      'السلام عليكم ورحمة الله وبركاته',
       won
-        ? `يسرّنا تهنئتكم بفوز ${won.name} بالمركز ${won.title.split(' ').pop()} على مستوى المرحلة ${c.stage} في مسابقة «فِطنة رقمية»، ونشكركم على مشاركتكم.`
+        ? `نهنئكم بفوز ${won.name} بالمركز ${won.title.split(' ').pop()} في مسابقة «فِطنة رقمية».`
         : 'نشكركم على مشاركتكم في مسابقة «فِطنة رقمية».',
-      `بإشراف: ${c.teacher}`,
       '',
-      certs.length > 1 ? 'لتنزيل الشهادات:' : 'لتنزيل الشهادة:',
-      '',
-      ...certs.flatMap((x, i) => [`${x.title} - ${x.name}:`, `${SITE}shahada/#${list[i]}`, '']),
-      'معرض الأعمال الرقمية:',
-      SITE,
+      many ? 'لتنزيل الشهادات:' : 'لتنزيل الشهادة:',
+      `${SITE}shahada/#${ref}`,
       '',
       'مع خالص التقدير،',
-      'قسم التمكين الرقمي في التعليم',
       'مدرسة الدراز الإعدادية للبنات',
     ].join('\r\n');
     const address = decodeURIComponent(to).trim();
@@ -61,7 +52,7 @@ async function prepare() {
       await navigator.clipboard.writeText(body);
       $('copy').textContent = 'تم النسخ';
     };
-    $('title').textContent = subject;
+    $('title').textContent = `${subject} - ${certs[0].school}`;
     $('who').textContent = address ? `إلى: ${address}` : 'اختاري المستلم داخل الرسالة.';
     $('msg').textContent = body;
     $('msg').hidden = $('acts').hidden = false;
