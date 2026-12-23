@@ -6,36 +6,45 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="../assets/img/favicon-64.png">
-<link rel="stylesheet" href="shahada.css">
+<link rel="stylesheet" href="shahada.css?v=2">
 <title>شهادة | فِطنة رقمية</title>
 </head>
 <body>
 <main>
 <h1 id="title">جارٍ فتح الشهادة…</h1>
 <p id="who"></p>
-<img id="img" class="cert" alt="" hidden>
+<div id="certs"></div>
 <div class="row">
-<a id="pdf" class="btn" hidden>تنزيل PDF</a>
-<a id="jpg" class="btn alt" hidden>تنزيل صورة</a>
 <a class="btn alt" href="../">معرض الأعمال الرقمية</a>
 </div>
 </main>
-<script src="shahada.js"></script>
+<script src="shahada.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
+function link(label, blob, name, cls) {
+  const a = document.createElement('a');
+  a.className = cls;
+  a.textContent = label;
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  return a;
+}
+function card(c, many) {
+  const name = `${c.title} - ${c.name}`;
+  const box = document.createElement('section');
+  if (many) box.append(Object.assign(document.createElement('h2'), { textContent: name }));
+  const row = Object.assign(document.createElement('div'), { className: 'row' });
+  row.append(link('تنزيل PDF', c.pdf, name + '.pdf', 'btn'), link('تنزيل صورة', c.image, name + '.jpg', 'btn alt'));
+  box.append(Object.assign(document.createElement('img'), { className: 'cert', alt: name, src: URL.createObjectURL(c.image) }), row);
+  return box;
+}
 async function show() {
   try {
-    const c = await openCertificate(location.hash.slice(1));
-    const name = `${c.title} - ${c.name}`;
-    $('title').textContent = c.title;
-    $('who').textContent = `${c.name}، ${c.school}`;
-    $('img').src = URL.createObjectURL(c.image);
-    $('img').alt = name;
-    $('pdf').href = URL.createObjectURL(c.pdf);
-    $('pdf').download = name + '.pdf';
-    $('jpg').href = $('img').src;
-    $('jpg').download = name + '.jpg';
-    for (const id of ['img', 'pdf', 'jpg']) $(id).hidden = false;
+    const certs = await openCertificates(location.hash.slice(1));
+    const many = certs.length > 1;
+    $('title').textContent = many ? 'شهادات مسابقة «فِطنة رقمية»' : certs[0].title;
+    $('who').textContent = many ? certs[0].school : `${certs[0].name}، ${certs[0].school}`;
+    $('certs').append(...certs.map(c => card(c, many)));
   } catch (e) {
     $('title').textContent = 'تعذّر فتح الشهادة';
     $('who').textContent = 'تأكد من فتح الرابط كاملاً كما وصلك.';
