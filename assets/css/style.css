@@ -544,3 +544,29 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;color:var(--ink);le
 @media (max-width:1180px){.nav{gap:14px;font-size:14px}}
 @media (max-width:960px){.nav{display:none}}
 .pod-sheet .x{color:var(--ink)}
+
+/* ---------- نافذة العمل: سكرول على الجوال وزر إغلاق فوق الفيديو ---------- */
+.m-scroll{display:contents}
+.pod-sheet{overscroll-behavior:contain}
+@media (max-width:980px){
+  #modal .sheet{display:flex;flex-direction:column;overflow:hidden;background:#120218;padding-top:62px}
+  #modal .x{top:8px}
+  .m-scroll{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff}
+  .m-scroll .stage-v{min-height:200px;overflow:visible}
+  .m-scroll .info{overflow:visible;padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---------- شكر لجنة التحكيم ---------- */
+.judges{margin-top:60px;padding-top:34px;border-top:1px solid rgba(255,255,255,.12)}
+.judges h3{color:#fff;font-size:clamp(20px,1.9vw,26px);line-height:1.5}
+.judges h3 em{font-style:normal;color:var(--yellow)}
+.judges p{margin:4px 0 0;color:rgba(255,255,255,.72);font-size:16px}
+.jr{display:grid;grid-template-columns:3fr 1fr;gap:30px;margin-top:24px}
+.jr h4{margin:0 0 12px;font-size:14px;font-weight:500;color:rgba(255,255,255,.6)}
+.jr ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.jr div:last-child>ul{grid-template-columns:1fr}
+.jr li{background:rgba(255,255,255,.07);border-radius:18px;padding:14px 18px}
+.jr b{display:block;font-weight:600;font-size:16.5px;line-height:1.6}
+.jr small{display:block;font-size:14px;color:rgba(255,255,255,.65)}
+@media (max-width:980px){.jr{grid-template-columns:1fr;gap:22px}}
+@media (max-width:760px){.jr ul{grid-template-columns:1fr}}
