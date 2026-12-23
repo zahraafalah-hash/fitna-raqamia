@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="../assets/img/favicon-64.png">
+<link rel="stylesheet" href="shahada.css">
+<title>شهادة | فِطنة رقمية</title>
+</head>
+<body>
+<main>
+<h1 id="title">جارٍ فتح الشهادة…</h1>
+<p id="who"></p>
+<img id="img" class="cert" alt="" hidden>
+<div class="row">
+<a id="pdf" class="btn" hidden>تنزيل PDF</a>
+<a id="jpg" class="btn alt" hidden>تنزيل صورة</a>
+<a class="btn alt" href="../">معرض الأعمال الرقمية</a>
+</div>
+</main>
+<script src="shahada.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+async function show() {
+  try {
+    const c = await openCertificate(location.hash.slice(1));
+    const name = `${c.title} - ${c.name}`;
+    $('title').textContent = c.title;
+    $('who').textContent = `${c.name}، ${c.school}`;
+    $('img').src = URL.createObjectURL(c.image);
+    $('img').alt = name;
+    $('pdf').href = URL.createObjectURL(c.pdf);
+    $('pdf').download = name + '.pdf';
+    $('jpg').href = $('img').src;
+    $('jpg').download = name + '.jpg';
+    for (const id of ['img', 'pdf', 'jpg']) $(id).hidden = false;
+  } catch (e) {
+    $('title').textContent = 'تعذّر فتح الشهادة';
+    $('who').textContent = 'تأكد من فتح الرابط كاملاً كما وصلك.';
+  }
+}
+addEventListener('hashchange', () => location.reload());
+show();
+</script>
+</body>
+</html>

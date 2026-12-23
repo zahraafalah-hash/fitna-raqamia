@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="../assets/img/favicon-64.png">
+<link rel="stylesheet" href="shahada.css">
+<title>إرسال شهادة | فِطنة رقمية</title>
+</head>
+<body>
+<main>
+<h1 id="title">جارٍ تجهيز الرسالة…</h1>
+<p id="who"></p>
+<pre id="msg" hidden></pre>
+<div class="row" id="acts" hidden>
+<a id="outlook" class="btn">فتح في Outlook</a>
+<a id="mail" class="btn alt">برنامج بريد آخر</a>
+<button id="copy" class="btn alt" type="button">نسخ الرسالة</button>
+</div>
+</main>
+<script src="shahada.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+async function prepare() {
+  try {
+    const [ref, to = ''] = location.hash.slice(1).split('&to=');
+    const list = await openMessage(ref);
+    const certs = await Promise.all(list.map(openCertificate));
+    const c = certs[0];
+    const won = certs.find(x => x.title.includes('فوز'));
+    const students = [...new Set(certs.map(x => x.name))];
+    const subject = students.length > 1
+      ? `شهادات مسابقة «فِطنة رقمية» - ${c.school}`
+      : `${c.title} في مسابقة «فِطنة رقمية» - ${c.name}`;
+    const body = [
+      `إلى ${c.school} الموقّرة،`.replace(/(معهد .*) الموقّرة/, '$1 الموقّر'),
+      'السلام عليكم ورحمة الله وبركاته،',
+      '',
+      won
+        ? `يسرّنا تهنئتكم بفوز ${won.name} بالمركز ${won.title.split(' ').pop()} على مستوى المرحلة ${c.stage} في مسابقة «فِطنة رقمية»، ونشكركم على مشاركتكم.`
+        : 'نشكركم على مشاركتكم في مسابقة «فِطنة رقمية».',
+      `بإشراف: ${c.teacher}`,
+      '',
+      certs.length > 1 ? 'لتنزيل الشهادات:' : 'لتنزيل الشهادة:',
+      '',
+      ...certs.flatMap((x, i) => [`${x.title} - ${x.name}:`, `${SITE}shahada/#${list[i]}`, '']),
+      'معرض الأعمال الرقمية:',
+      SITE,
+      '',
+      'مع خالص التقدير،',
+      'قسم التمكين الرقمي في التعليم',
+      'مدرسة الدراز الإعدادية للبنات',
+    ].join('\r\n');
+    const address = decodeURIComponent(to).trim();
+    const q = `subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    $('outlook').href = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(address)}&${q}`;
+    $('mail').href = `mailto:${encodeURIComponent(address)}?${q}`;
+    $('copy').onclick = async () => {
+      await navigator.clipboard.writeText(body);
+      $('copy').textContent = 'تم النسخ';
+    };
+    $('title').textContent = subject;
+    $('who').textContent = address ? `إلى: ${address}` : 'اختاري المستلم داخل الرسالة.';
+    $('msg').textContent = body;
+    $('msg').hidden = $('acts').hidden = false;
+    location.href = $('outlook').href;
+  } catch (e) {
+    $('title').textContent = 'تعذّر تجهيز الرسالة';
+    $('who').textContent = 'افتحي الرابط من ملف الإكسل مرة أخرى.';
+  }
+}
+prepare();
+</script>
+</body>
+</html>
