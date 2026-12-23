@@ -143,7 +143,8 @@
   "url": "https://malikaawachi-crypto.github.io/Home/cyber-family.html",
   "type": "interactive",
   "thumb": "media/thumbs/13.jpg",
-  "win": 1
+  "win": 1,
+  "podiumTeacher": "منى يعقوب وأ. زهره ميرزا"
  },
  {
   "id": "14",
@@ -227,7 +228,6 @@
   "student": "فدك حامد",
   "group": false,
   "type": "pdf",
-  "file": "media/works/21.pdf",
   "thumb": "media/thumbs/21.jpg",
   "pages": 8
  },
@@ -277,7 +277,6 @@
   "student": "فيصل جاسم",
   "group": false,
   "type": "presentation",
-  "file": "media/works/25.pdf",
   "thumb": "media/thumbs/25.jpg",
   "pages": 10
  },
@@ -389,6 +388,7 @@
   "type": "video",
   "file": "media/works/34.mp4",
   "thumb": "media/thumbs/34.jpg",
-  "win": 3
+  "win": 3,
+  "podiumTeacher": "زهراء فلاح"
  }
 ]

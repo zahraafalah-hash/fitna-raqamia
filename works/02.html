@@ -98,5 +98,6 @@ function cert(){const s=Math.round(st.pts),r=s>=85?'سفير الوعي الرق
 function learn(){const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target==m)m.remove()};m.innerHTML=`<div class="card"><h2>💡 ماذا تعلمت؟</h2><p class="sc">• الملصق الساخر دون إذن تنمر إلكتروني وانتهاك للخصوصية.<br>• وراء كل صورة إنسان له مشاعر وكرامة.<br>• وثّقي الأدلة بخصوصية ولا تعيدي نشر المحتوى المسيء.<br>• اطلبي الحذف بهدوء، واستعيني بوليّ الأمر والمرشدة والمدرسة، وبلّغي عند الحاجة.<br>• كوني شاهدة إيجابية: لا تشاركي، وادعمي الضحية.<br>• «كنت أمزح» لا تلغي الأذى. لا للانتقام.<br>• قبل أن تنشري: هل أملك الإذن؟</p><button class="btn" onclick="this.closest('.modal').remove()">إغلاق</button></div>`;document.body.appendChild(m)}
 home();
 </script>
+<script>addEventListener("contextmenu",e=>e.preventDefault());addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.code==="KeyS")e.preventDefault()});</script>
 </body>
 </html>

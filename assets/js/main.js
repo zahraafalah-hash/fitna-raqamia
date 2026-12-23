@@ -174,7 +174,7 @@
     lastFocus = document.activeElement;
     const s = SIT[w.situation];
     if (w.type === "video") {
-      stage.innerHTML = `<video src="${w.file}" poster="${w.thumb || ""}" controls playsinline preload="metadata"></video>`;
+      stage.innerHTML = `<video src="${w.file}" poster="${w.thumb || ""}" controls controlsList="nodownload noremoteplayback" disablePictureInPicture playsinline preload="metadata"></video>`;
     } else if (w.type === "image") {
       stage.innerHTML = `<img src="${w.file}" alt="${esc(s.name)}، عمل ${esc(w.student)}">`;
     } else if (w.url) {
@@ -191,7 +191,6 @@
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
     const open = $("#mOpen");
     if (w.url) { open.hidden = false; open.href = w.url; open.firstChild.textContent = w.type === "book" ? "افتح الكتاب " : "افتح النشاط "; }
-    else if (w.file && (w.type === "pdf" || w.type === "presentation")) { open.hidden = false; open.href = w.file; open.firstChild.textContent = "تحميل الملف "; }
     else open.hidden = true;
     const note = $("#mNote"); note.hidden = !w.note; note.textContent = w.note || "";
     modal.classList.add("open");
@@ -223,6 +222,71 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
+  });
+
+  /* ---------- منصة الفائزين ---------- */
+  const pod = $("#pod"), podRow = $("#podRow");
+  const MEDAL = { 1: ["#fdc804", "#e0a100"], 2: ["#40d1be", "#0a8f88"], 3: ["#ff8fbb", "#d6336f"] };
+  const medal = n => {
+    const pts = Array.from({ length: 40 }, (_, i) => {
+      const r = i % 2 ? 57 : 64, a = i * Math.PI / 20;
+      return `${(70 + r * Math.sin(a)).toFixed(1)},${(66 - r * Math.cos(a)).toFixed(1)}`;
+    }).join(" ");
+    return `<svg class="medal" viewBox="0 0 140 172" aria-hidden="true"><path d="M42 110l-14 60 22-12 16 12 8-56z" fill="#e20263"/><path d="M98 110l14 60-22-12-16 12-8-56z" fill="#029bf3"/><polygon points="${pts}" fill="${MEDAL[n][1]}"/><circle cx="70" cy="66" r="48" fill="${MEDAL[n][0]}" stroke="#fff" stroke-width="3"/><text x="70" y="87" text-anchor="middle" font-weight="700" font-size="60" fill="#3e0450">${n}</text></svg>`;
+  };
+  function showPodium(st) {
+    $("#podTitle em").textContent = `المرحلة ${st}`;
+    $$(".pod-tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.stage === st));
+    podRow.innerHTML = [1, 2, 3].map(n => {
+      const w = WORKS.find(x => x.win === n && x.stage === st);
+      if (!w) return "";
+      return `<div class="pc n${n}">${medal(n)}<div class="pn">${esc(w.student)}</div><div class="lid"></div>
+        <div class="blk"><b class="pl">المركز ${PLACE[n]}</b><span class="ps">مدرسة ${esc(w.school)}</span><span class="pt">بإشراف أ. ${esc(w.podiumTeacher || w.teacher)}</span><button class="pw" type="button" data-work="${w.id}" aria-label="شاهد عمل ${esc(w.student)}">شاهد العمل</button></div></div>`;
+    }).join("");
+  }
+  let podOpener = null;
+  function openPodium(opener) {
+    podOpener = opener;
+    showPodium("الإعدادية");
+    pod.classList.add("open");
+    document.body.classList.add("modal-open");
+    document.documentElement.style.overflow = "hidden";
+    lenis && lenis.stop();
+    requestAnimationFrame(() => requestAnimationFrame(() => pod.classList.add("show")));
+    $(".x", pod).focus({ preventScroll: true });
+  }
+  function closePodium() {
+    pod.classList.remove("show", "open");
+    document.body.classList.remove("modal-open");
+    document.documentElement.style.overflow = "";
+    lenis && lenis.start();
+    podOpener && podOpener.focus({ preventScroll: true });
+  }
+  $$("[data-pod]").forEach(b => b.addEventListener("click", () => openPodium(b)));
+  pod.addEventListener("click", e => {
+    if (e.target.closest("[data-close]")) return closePodium();
+    const tab = e.target.closest("[data-stage]");
+    if (tab) return showPodium(tab.dataset.stage);
+    const b = e.target.closest("[data-work]");
+    if (b) { closePodium(); openModal(WORKS.find(w => w.id === b.dataset.work)); }
+  });
+  document.addEventListener("keydown", e => {
+    if (!pod.classList.contains("open")) return;
+    if (e.key === "Escape") closePodium();
+    if (e.key === "Tab") {
+      const f = $$("button", pod), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- منع حفظ الأعمال (يصعّب التحميل ولا يمنعه تماماً) ---------- */
+  const PROTECTED = ".card, .stage-v";
+  ["contextmenu", "dragstart"].forEach(ev => document.addEventListener(ev, e => {
+    if (e.target.closest && e.target.closest(PROTECTED)) e.preventDefault();
+  }));
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyS") e.preventDefault();
   });
 
   /* ---------- Marquee ---------- */
