@@ -25,23 +25,27 @@
 const $ = id => document.getElementById(id);
 async function prepare() {
   try {
-    const [refs, to = ''] = location.hash.slice(1).split('&to=');
-    const list = refs.split(',');
+    const [ref, to = ''] = location.hash.slice(1).split('&to=');
+    const list = await openMessage(ref);
     const certs = await Promise.all(list.map(openCertificate));
     const c = certs[0];
     const won = certs.find(x => x.title.includes('فوز'));
-    const subject = `${c.title} في مسابقة «فِطنة رقمية» - ${c.name}`;
+    const students = [...new Set(certs.map(x => x.name))];
+    const subject = students.length > 1
+      ? `شهادات مسابقة «فِطنة رقمية» - ${c.school}`
+      : `${c.title} في مسابقة «فِطنة رقمية» - ${c.name}`;
     const body = [
-      `إلى إدارة ${c.school} الموقّرة،`,
+      `إلى ${c.school} الموقّرة،`.replace(/(معهد .*) الموقّرة/, '$1 الموقّر'),
       'السلام عليكم ورحمة الله وبركاته،',
       '',
       won
-        ? `يسرّنا تهنئتكم بالفوز بالمركز ${won.title.split(' ').pop()} على مستوى المرحلة ${c.stage} في مسابقة «فِطنة رقمية».`
+        ? `يسرّنا تهنئتكم بفوز ${won.name} بالمركز ${won.title.split(' ').pop()} على مستوى المرحلة ${c.stage} في مسابقة «فِطنة رقمية»، ونشكركم على مشاركتكم.`
         : 'نشكركم على مشاركتكم في مسابقة «فِطنة رقمية».',
-      `العمل المشارك: ${c.name}`,
       `بإشراف: ${c.teacher}`,
       '',
-      ...certs.flatMap((x, i) => [`${x.title}:`, `${SITE}shahada/#${list[i]}`, '']),
+      certs.length > 1 ? 'لتنزيل الشهادات:' : 'لتنزيل الشهادة:',
+      '',
+      ...certs.flatMap((x, i) => [`${x.title} - ${x.name}:`, `${SITE}shahada/#${list[i]}`, '']),
       'معرض الأعمال الرقمية:',
       SITE,
       '',
