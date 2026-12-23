@@ -199,6 +199,7 @@
     lenis && lenis.stop();
     requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add("show")));
     stage.scrollTop = 0;
+    $(".m-scroll", modal).scrollTop = 0;
     $(".x", modal).focus({ preventScroll: true });
     const v = $("video", stage); if (v) v.play().catch(() => {});
   }
