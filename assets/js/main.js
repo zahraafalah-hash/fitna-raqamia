@@ -26,6 +26,9 @@
     interactive: '<path d="M6 9h4M8 7v4"/><circle cx="15.5" cy="9.5" r="1" fill="currentColor"/><circle cx="17.5" cy="12" r="1" fill="currentColor"/><path d="M6 4h12a4 4 0 0 1 4 4v5a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13V8a4 4 0 0 1 4-4z"/>'
   };
   const icon = t => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TYPE_ICON[t] || ""}</svg>`;
+  const PLACE = { 1: "الأول", 2: "الثاني", 3: "الثالث" };
+  const winText = w => `فائز بالمركز ${PLACE[w.win]}`;
+  const CUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 15v4M8.5 20h7"/></svg>';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toAr = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 
@@ -143,8 +146,8 @@
   }
   function cardHTML(w, i) {
     const s = SIT[w.situation];
-    return `<button class="card${w.broken ? " broken" : ""}" type="button" data-id="${w.id}" style="--i:${Math.min(i, 8)};--c:${s.color}" ${w.broken ? 'aria-disabled="true"' : ""} aria-label="${esc(TYPE[w.type])}: ${esc(w.school)}، ${esc(w.student)}">
-        <div class="th">${thumbHTML(w)}<span class="type">${icon(w.type)}${TYPE[w.type]}</span>${w.type === "video" ? `<span class="play">${icon("video")}</span>` : ""}</div>
+    return `<button class="card${w.broken ? " broken" : ""}" type="button" data-id="${w.id}" style="--i:${Math.min(i, 8)};--c:${s.color}" ${w.broken ? 'aria-disabled="true"' : ""} aria-label="${esc(TYPE[w.type])}: ${esc(w.school)}، ${esc(w.student)}${w.win ? `، ${winText(w)}` : ""}">
+        <div class="th">${thumbHTML(w)}<span class="type">${icon(w.type)}${TYPE[w.type]}</span>${w.type === "video" ? `<span class="play">${icon("video")}</span>` : ""}${w.win ? `<span class="win">${CUP}${winText(w)}</span>` : ""}</div>
         <div class="body"><span class="sch">${esc(w.school)}</span><span class="meta"><span class="stage">${esc(w.stage)}</span>${esc(w.student)}</span></div>
       </button>`;
   }
@@ -180,6 +183,8 @@
       stage.innerHTML = `<div class="pages">${Array.from({ length: w.pages }, (_, i) => `<img src="media/pages/${w.id}/${i + 1}.jpg" alt="صفحة ${toAr(i + 1)}" loading="${i < 2 ? "eager" : "lazy"}">`).join("")}</div>`;
     }
     const tag = $("#mTag"); tag.style.setProperty("--c", s.color); $("span", tag).textContent = s.name;
+    const win = $("#mWin"); win.hidden = !w.win;
+    win.innerHTML = w.win ? `${CUP}<span>${winText(w)} في المرحلة ${esc(w.stage)}</span>` : "";
     $("#mTitle").textContent = w.school;
     $("#mDl").innerHTML = [
       ["الطالب/ة", w.student], ["المرحلة", w.stage], ["المعلم/ة المشرف/ة", w.teacher], ["نوع العمل", TYPE[w.type]]

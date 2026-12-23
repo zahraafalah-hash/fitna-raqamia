@@ -482,3 +482,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;color:var(--ink);le
 /* v5: modal note */
 .m-note{font-size:14px;opacity:.8;margin:10px 0 0;line-height:1.7}
 .stage-v .cover .ph{position:relative;inset:auto;width:min(100%,420px);aspect-ratio:4/3;border-radius:14px}
+
+/* ---------- وسم الأعمال الفائزة ---------- */
+.win{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--ink);font-family:var(--display);font-size:13px;font-weight:700;line-height:1.5;padding:5px 13px 5px 14px;border-radius:999px}
+.win[hidden]{display:none}
+.win svg{width:16px;height:16px;flex:none}
+.card .win{position:absolute;bottom:10px;right:10px;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(62,4,80,.55)}
+.info .win{align-self:flex-start}
+@media (max-width:640px){
+  .card .win{font-size:11px;gap:4px;padding:3px 9px;bottom:6px;right:6px}
+  .card .win svg{width:13px;height:13px}
+}
